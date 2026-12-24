@@ -8,6 +8,7 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
@@ -18,9 +19,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	private record Shot(String id, double eye, double dist, double up) {}
 
 	private static final Shot[] SHOTS = {
-		new Shot("zombie", 1.25, 5.2, 0), new Shot("skeleton", 1.35, 5.6, 0), new Shot("creeper", 1.2, 5, 0), new Shot("spider", .8, 5.6, 0),
-		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.6, 6.4, 0), new Shot("cow", 1.1, 5.6, 0), new Shot("chicken", .8, 3.8, 0),
-		new Shot("wolf", .8, 4.4, 0), new Shot("bee", .7, 3.8, .6), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2.2, 23, 3)};
+		new Shot("zombie", 1.25, 5.2, 0), new Shot("skeleton", 1.35, 5.6, 0), new Shot("creeper", 1.2, 5, 0), new Shot("spider", .9, 6.4, 0),
+		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.6, 6.4, 0), new Shot("cow", 1.1, 6, 0), new Shot("chicken", .95, 4.8, 0),
+		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .7, 3.8, .6), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
 	private static final int Y = 200;
 
 	@Override
@@ -58,7 +59,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			return mc.reloadResourcePacks();
 		});
 		ctx.waitFor(mc -> f.isDone(), 2400);
-		ctx.waitTicks(20);
+		ctx.waitTicks(80);
 	}
 
 	private static void pose(ClientGameTestContext ctx, TestSingleplayerContext sp, Shot s, String name, double yaw, double pitch) {
@@ -67,12 +68,13 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand("kill @e[type=!player]");
 		ctx.waitTicks(4);
 		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]}", s.id, Y + s.up));
+		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
 		double a = Math.toRadians(yaw), b = Math.toRadians(pitch), ty = Y + s.up + s.eye;
 		// tp は足の位置なので、目の高さ 1.62 を引く。向きは目からの角度で指定する
 		double cx = Math.sin(a) * Math.cos(b) * s.dist, cz = Math.cos(a) * Math.cos(b) * s.dist, cy = ty + Math.sin(b) * s.dist;
 		sv.runCommand(String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", cx, cy - 1.62, cz, 180 - yaw, pitch));
 		ctx.waitTicks(14);
-		ctx.takeScreenshot(s.id + "_" + name);
+		ctx.takeScreenshot(TestScreenshotOptions.of(s.id + "_" + name).withSize(1600, 900));
 	}
 
 	/** 元のモデルの部位名と箱の範囲を記録する（飾りの位置合わせに使う）。 */
