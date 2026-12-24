@@ -144,9 +144,11 @@ public final class MegaModel {
 		for (int i = 0; i < q.length; i += 24) {
 			int l = q[i] > 0 ? FULL_BRIGHT : light;
 			for (int k = i + 4; k < i + 24; k += 5) {
-				out.addVertex(pose, q[k] / 16f, q[k + 1] / 16f, q[k + 2] / 16f)
-					.setColor(-1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l)
-					.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
+				VertexConsumer v = out.addVertex(pose, q[k] / 16f, q[k + 1] / 16f, q[k + 2] / 16f)
+					.setColor(-1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
+				// 光る面は向きで暗くならないように、いつも真上を向いた面として塗る
+				if (q[i] > 0) v.setNormal(0, 1, 0);
+				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
 			}
 		}
 		for (Bone c : b.children) draw(c, ps, out, t, light, overlay);
