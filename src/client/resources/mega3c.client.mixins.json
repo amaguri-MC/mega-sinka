@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "amaguri.mega.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["EnderDragonRendererMixin", "EntityModelSetMixin", "LivingEntityRendererMixin", "ModelPartMixin"],
+	"injectors": {"defaultRequire": 1}
+}

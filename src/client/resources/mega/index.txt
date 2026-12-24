@@ -1,0 +1,12 @@
+zombie
+skeleton
+creeper
+spider
+enderman
+witch
+cow
+chicken
+wolf
+bee
+iron_golem
+ender_dragon

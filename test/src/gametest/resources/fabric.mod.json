@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "mega3c-test",
+	"version": "1.0.0",
+	"name": "3c_Mega Evolution Tests",
+	"environment": "*",
+	"entrypoints": {"fabric-client-gametest": ["amaguri.mega.test.MegaShotsClientGameTest"]},
+	"depends": {"mega3c": "*"}
+}
