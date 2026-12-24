@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [mega]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -52,15 +52,15 @@ jobs:
           git add -A; git commit -qm "shots ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "shots-$B"
       - name: publish jar to builds branch
-        if: success() && github.ref_name == 'mega'
+        if: success() && github.ref_name == 'main'
         run: |
           set -e
           mkdir /tmp/out
           cp build/libs/*.jar /tmp/out/
           rm -f /tmp/out/*-sources.jar
           cd /tmp/out
-          git init -q -b builds-mega
+          git init -q -b builds
           git config user.name ci; git config user.email ci@example.com
           echo "${GITHUB_SHA}" > COMMIT.txt
           git add -A; git commit -qm "build ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds-mega
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
