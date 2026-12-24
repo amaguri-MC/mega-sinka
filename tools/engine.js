@@ -34,7 +34,7 @@ const Mat = {
       if (R() < .012) i += 1.5; return [...pick(r, i), 0];
     };
   },
-  glow(c) { const a = hex(c); return (u, v, w, h) => { const d = Math.max(Math.abs((u + .5) / w - .5), Math.abs((v + .5) / h - .5)) * 2, k = clamp(1.05 - d, 0, 1); return [...a.map(x => Math.round(x + (255 - x) * k * .85)), 1]; }; },
+  glow(c) { const a = hex(c); return (u, v, w, h) => { const d = Math.max(Math.abs((u + .5) / w - .5), Math.abs((v + .5) / h - .5)) * 2, k = clamp(1.05 - d, 0, 1) * (Math.min(w, h) < 3 ? .18 : Math.min(w, h) < 5 ? .5 : 1); return [...a.map(x => Math.round(x + (255 - x) * k * .85)), 1]; }; },
   vent(c, g) { const r = ramp(c), a = hex(g); return (u, v, w, h, f, R) => edge(u, v, w, h) ? [...pick(r, 3.6 + (R() - .5)), 0] : v % 3 === 1 ? [...a, 1] : [...pick(r, 1), 0]; },
   pod(c, g) { const r = ramp(c), a = hex(g); return (u, v, w, h, f, R) => { if (edge(u, v, w, h)) return [...pick(r, v === 0 ? 5 : 2.5), 0]; const x = (u - 1) % 4, y = (v - 1) % 4; if (f !== 'f') return [...pick(r, 3 + (R() - .5)), 0]; return x < 3 && y < 3 ? (x === 1 && y === 1 ? [255, 255, 255, 1] : [...a, 1]) : [...pick(r, 1.5), 0]; }; },
   fur(c, c2) { const r = ramp(c), q = c2 ? ramp(c2) : r; return (u, v, w, h, f, R, s) => { const len = 3 + Math.floor(hash2(u, 1, s) * 3), y = (v + Math.floor(hash2(u, 7, s) * 5)) % len; let i = 3.5 - 1.3 * v / h + (vnoise(u / 3, v / 5, s) - .5) * 2.2; if (y === len - 1) i -= .8; else if (y === 0) i += .4; const low = v > h * (.68 + .22 * hash2(u >> 1, 3, s)); return [...pick(low ? q : r, i), 0]; }; },
