@@ -23,6 +23,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.6, 6.4, 0), new Shot("cow", 1.1, 6, 0), new Shot("chicken", .95, 4.8, 0),
 		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .7, 3.8, .6), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
 	private static final int Y = 200;
+	private static String nbt = "";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -50,6 +51,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 				pose(ctx, sp, s, "3_yoko", 88, 6);
 				pose(ctx, sp, s, "4_shomen", 0, 6);
 			}
+			// 子どもは元の姿のまま
+			nbt = ",IsBaby:1b,Age:-9000";
+			pose(ctx, sp, SHOTS[0], "5_kodomo", 35, 12);
+			pose(ctx, sp, SHOTS[6], "5_kodomo", 35, 12);
+			nbt = "";
 		}
 	}
 
@@ -67,7 +73,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand("tp @e[type=!player] 0 -300 0");
 		sv.runCommand("kill @e[type=!player]");
 		ctx.waitTicks(4);
-		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]}", s.id, Y + s.up));
+		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s}", s.id, Y + s.up, nbt));
 		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
 		double a = Math.toRadians(yaw), b = Math.toRadians(pitch), ty = Y + s.up + s.eye;
 		// tp は足の位置なので、目の高さ 1.62 を引く。向きは目からの角度で指定する

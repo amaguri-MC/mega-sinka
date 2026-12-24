@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -22,8 +21,6 @@ public final class MegaModels {
 	private static final Map<String, MegaModel> BY_ENTITY = new HashMap<>();
 	private static final Map<String, MegaModel> BY_MODEL = new HashMap<>();
 	private static final List<MegaModel> ALL = new ArrayList<>();
-	/** root ごとの「部位名 → root からの並び」。描画スレッドだけが使う。 */
-	private static final Map<ModelPart, Map<String, List<ModelPart>>> CHAINS = new WeakHashMap<>();
 	/** false にしてリソースを読み直すと元の姿に戻る（見比べ用）。 */
 	public static volatile boolean enabled = true;
 
@@ -93,11 +90,12 @@ public final class MegaModels {
 
 	/** 名前で部位を探し、root からその部位までの並びを返す。"root" は root 自身。無ければ null。 */
 	public static List<ModelPart> chain(ModelPart root, String name) {
-		return CHAINS.computeIfAbsent(root, r -> new HashMap<>()).computeIfAbsent(name, n -> {
+		List<ModelPart> l = ((ModelPartChildren) (Object) root).mega3c$chains().computeIfAbsent(name, n -> {
 			List<ModelPart> c = find(root, n);
 			if (c == null) LOG.warn("飾りの取り付け先がない: {}", n);
 			return c == null ? List.of() : c;
-		}) instanceof List<ModelPart> l && !l.isEmpty() ? l : null;
+		});
+		return l.isEmpty() ? null : l;
 	}
 
 	private static List<ModelPart> find(ModelPart root, String name) {
