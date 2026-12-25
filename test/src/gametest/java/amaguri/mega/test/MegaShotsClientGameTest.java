@@ -19,9 +19,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	private record Shot(String id, double eye, double dist, double up) {}
 
 	private static final Shot[] SHOTS = {
-		new Shot("zombie", 1.25, 5.2, 0), new Shot("skeleton", 1.35, 5.6, 0), new Shot("creeper", 1.2, 5, 0), new Shot("spider", .9, 6.4, 0),
-		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.6, 6.4, 0), new Shot("cow", 1.1, 6, 0), new Shot("chicken", .95, 4.8, 0),
-		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .7, 3.8, .6), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
+		new Shot("zombie", 1.25, 5.2, 0), new Shot("skeleton", 1.35, 5.6, 0), new Shot("creeper", 1.2, 5.8, 0), new Shot("spider", .9, 6.4, 0),
+		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.45, 6.4, 0), new Shot("cow", 1.2, 6.6, 0), new Shot("chicken", .95, 4.8, 0),
+		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .8, 5.2, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
 	private static final int Y = 200;
 	private static String nbt = "";
 
