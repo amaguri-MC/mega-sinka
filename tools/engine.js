@@ -53,8 +53,8 @@ const Mat = {
   /* 透ける虫の羽：明るい面と細い脈 */
   veil(c) { const a = hex(c); return (u, v, w, h, f, R, s) => { const vein = Math.abs((u * .9 + v * 2.1) % 9 - 4) < .5 || v === (h >> 1), e = edge(u, v, w, h); if (!e && !vein && (u + v) % 2 && hash2(u, v, s) > .25) return null; return [...a.map(x => Math.round(x * (vein || e ? .72 : 1))), .9]; }; },
   /* 向きによる影を付けない素材（発光0.2 = bake.js が「影なし」の印にする） */
-  fluff(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => [...pick(r, 4.6 - 1.5 * v / Math.max(h, 2) + (hash2(u, v >> 1, s) - .5) * 1.1), .2]; },
-  gold(c) { const r = ramp(c); return (u, v, w, h, f, R) => [...pick(r, (v === 0 ? 5.4 : v === h - 1 ? 2 : 3.6) - (f === 'r' || f === 'l' ? .9 : f === 'd' ? 1.6 : 0) + (R() - .5) * .5), .2]; },
+  fluff(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => { const tip = v === 0 ? 1 : v === h - 1 ? -1.5 : 0; return [...pick(r, 3.7 + tip + (hash2(u, 3, s) - .5) * 2.2 - (f === 'd' || f === 'b' ? 1 : 0)), .2]; }; },
+  gold(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => [...pick(r, (f === 't' ? 3.9 : v === 0 && h > 1 ? 3.7 : 3) - (f === 'r' || f === 'l' ? .9 : f === 'd' ? 1.6 : 0) - (u === w - 1 && w > 1 ? .9 : 0)), .2]; },
   flame(a, b) { const A = hex(a), B = hex(b); return (u, v, w, h, f, R, s) => { const n = vnoise(u / 2.2, 1, s) * .7 + Math.abs(2 * (u + .5) / w - 1) * .35, k = v / h; if (k < n) return null; const q = clamp((k - n) / (1 - n + .01), 0, 1); return [...A.map((x, i) => Math.round(q > .8 ? x + (255 - x) * .55 : x * q + B[i] * (1 - q))), 1]; }; },
   /* 顔などの手描き。行=文字列、文字→素材 */
   pix(rows, map, base) { const M = {}; for (const k in map) M[k] = map[k]; return (u, v, w, h, f, R, s) => { if (f !== 'f') return base(u, v, w, h, f, R, s); const ch = (rows[v] || '')[u]; const m = M[ch]; return m ? (typeof m === 'string' ? [...hex(m), ch === ch.toUpperCase() && /[A-Z]/.test(ch) ? 1 : 0] : m(u, v, w, h, f, R, s)) : base(u, v, w, h, f, R, s); }; }

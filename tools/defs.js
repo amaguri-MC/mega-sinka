@@ -133,7 +133,7 @@ def({ id: 'wolf', entities: ['wolf'], models: ['wolf'], root: 1.4, legs: ['right
 def({ id: 'bee', entities: ['bee'], models: ['bee'], root: 1.6, legs: null, lift: 5,
   parts: { right_wing: { p: [-1.6, -.6, 0], s: [1.6, 1, 1.2] }, left_wing: { p: [1.6, -.6, 0], s: [1.6, 1, 1.2] }, stinger: { s: [1.3, 1.3, 1.3] } },
   build(m, at) {
-    const gd = Mat.metal('#ffcb3d'), am = Mat.crystal('#f5a51e'), hn = Mat.glow('#ffc43a'), jl = Mat.crystal('#ff5a8c'), dk = Mat.fur('#4a2a1e'), ye = Mat.fur('#e2a02a', '#f3c659'), fu = Mat.fluff('#efe6d0'), cg = Mat.gold('#f2bb2e'), sp = Mat.skin('#4a342c'), st = Mat.horn('#3f2f2c'), wi = Mat.veil('#fdf0c8');
+    const gd = Mat.metal('#ffcb3d'), am = Mat.crystal('#f5a51e'), hn = Mat.glow('#ffc43a'), jl = Mat.crystal('#ff5a8c'), dk = Mat.fur('#4a2a1e'), ye = Mat.fur('#e2a02a', '#f3c659'), fu = Mat.fluff('#dccfae'), cg = Mat.gold('#f5a60a'), sp = Mat.skin('#4a342c'), st = Mat.horn('#3f2f2c'), wi = Mat.veil('#fdf0c8');
     at('bone');
     /* 白い毛皮のえり：黒いぶち入り */
     for (let r = 0; r < 3; r++) for (let i = 0; i < 14; i++) { const a = (i + r / 2) * 360 / 14, n = 'r' + r + i; chain(m, n, 'bone', [Math.sin(a * D2R) * 3.5, -.4 + Math.cos(a * D2R) * 3.5, 3 - r * 1.3], [-66, 0, -a], [[1.7, 2.3], [1.5, 1.7, 8]], [fu], j => [sway('rx', 2.4, 1.8, i + j)]); if (r === 1 && i % 2) m.box(n + '_1', -.3, .5, .82, .6, .8, .1, sp); }
