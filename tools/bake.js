@@ -23,7 +23,7 @@ for (const d of D) {
     const v = [];
     for (const r of g.draws.filter(q => q.b === b)) for (let t = r.first; t < r.first + r.count; t += 6) { const at8 = i => [...g.data.subarray((t + i) * 8, (t + i) * 8 + 8)]; v.push([at8(0), at8(1), at8(2), at8(5)]); }
     w.i(v.length); nq += v.length;
-    for (const q of v) { let n = 0, e = 0; const us = q.map(a => a[6] * g.W), vs = q.map(a => a[7] * g.H); for (let y = Math.floor(Math.min(...vs)); y < Math.max(...vs) - .1; y++) for (let x = Math.floor(Math.min(...us)); x < Math.max(...us) - .1; x++) { const a = g.px[(y * g.W + x) * 4 + 3]; if (a) { n++; if (a < 210) e++; } } w.b(n && e / n > .5 ? 1 : 0); q[0].slice(3, 6).forEach(w.f); for (const a of q) { a.slice(0, 3).forEach(w.f); w.f(a[6]); w.f(a[7]); } }
+    for (const q of v) { let n = 0, e = 0, fl = 0; const us = q.map(a => a[6] * g.W), vs = q.map(a => a[7] * g.H); for (let y = Math.floor(Math.min(...vs)); y < Math.max(...vs) - .1; y++) for (let x = Math.floor(Math.min(...us)); x < Math.max(...us) - .1; x++) { const a = g.px[(y * g.W + x) * 4 + 3]; if (a) { n++; if (a < 210) e++; else if (a < 235) fl++; } } w.b(n && e / n > .5 ? 1 : n && fl / n > .5 ? 2 : 0); q[0].slice(3, 6).forEach(w.f); for (const a of q) { a.slice(0, 3).forEach(w.f); w.f(a[6]); w.f(a[7]); } }
   }
   const px = new Uint8Array(g.px); for (let i = 3; i < px.length; i += 4) if (px[i]) px[i] = 255;
   fs.mkdirSync(path.join(OUT, 'mega'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'assets/mega3c/textures/mega'), { recursive: true });

@@ -27,7 +27,7 @@ public final class MegaModel {
 		String part;
 		final float[] pose = new float[6];
 		final List<Anim> anims = new ArrayList<>();
-		/** 面ごとに 発光1 + 法線3 + 頂点4×(xyzuv) = 24 */
+		/** 面ごとに 種類1（0=ふつう 1=発光 2=影なし）+ 法線3 + 頂点4×(xyzuv) = 24 */
 		float[] quads;
 		final List<Bone> children = new ArrayList<>();
 	}
@@ -142,11 +142,11 @@ public final class MegaModel {
 		PoseStack.Pose pose = ps.last();
 		float[] q = b.quads;
 		for (int i = 0; i < q.length; i += 24) {
-			int l = q[i] > 0 ? FULL_BRIGHT : light;
+			int l = q[i] == 1 ? FULL_BRIGHT : light;
 			for (int k = i + 4; k < i + 24; k += 5) {
 				VertexConsumer v = out.addVertex(pose, q[k] / 16f, q[k + 1] / 16f, q[k + 2] / 16f)
 					.setColor(-1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
-				// 光る面は向きで暗くならないように、いつも真上を向いた面として塗る
+				// 光る面(1)と影なしの面(2)は向きで暗くならないように、いつも真上を向いた面として塗る
 				if (q[i] > 0) v.setNormal(0, 1, 0);
 				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
 			}
