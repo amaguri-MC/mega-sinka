@@ -1,6 +1,7 @@
 package amaguri.mega.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -27,10 +28,13 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 
 	static <S extends EntityRenderState> void submit(MegaModel mega, EntityModel<S> model, PoseStack pose, SubmitNodeCollector collector,
 			int light, S state, int overlay) {
+		float grow = MegaModels.amount(state);
+		if (grow <= 0) return;
+		boolean ground = ((FabricRenderState) state).getDataOrDefault(MegaModels.GROUND, false);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
 			// 描画は後でまとめて行われ、モデルは同じ種類のmobで使い回されるので、描く直前に姿勢を決め直す
 			model.setupAnim(state);
-			mega.render(model.root(), p, out, state.ageInTicks, light, overlay);
+			mega.render(model.root(), p, out, state.ageInTicks, light, overlay, grow, ground);
 		});
 	}
 }

@@ -1,5 +1,6 @@
 package amaguri.mega.client.mixin;
 
+import amaguri.mega.MegaMod;
 import amaguri.mega.client.MegaModels;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.EntityType;
@@ -15,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityRendererMixin {
 	@Inject(method = "getBoundingBoxForCulling(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/phys/AABB;", at = @At("RETURN"), cancellable = true)
 	private void mega3c$wider(LivingEntity e, CallbackInfoReturnable<AABB> cir) {
-		if (MegaModels.forEntity(EntityType.getKey(e.getType())) != null) cir.setReturnValue(cir.getReturnValue().inflate(1.5));
+		if (MegaMod.isMega(e) && MegaModels.forEntity(EntityType.getKey(e.getType())) != null) cir.setReturnValue(cir.getReturnValue().inflate(1.5));
 	}
 }

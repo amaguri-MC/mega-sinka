@@ -26,6 +26,8 @@ public final class MegaModel {
 		int parent;
 		String part;
 		final float[] pose = new float[6];
+		/** ドラゴンの地上形態のときだけ足す角度。 */
+		float ground;
 		final List<Anim> anims = new ArrayList<>();
 		/** 面ごとに 種類1（0=ふつう 1=発光 2=影なし）+ 法線3 + 頂点4×(xyzuv) = 24 */
 		float[] quads;
@@ -64,6 +66,7 @@ public final class MegaModel {
 			b.parent = in.readInt();
 			b.part = in.readUTF();
 			System.arraycopy(floats(in, 6), 0, b.pose, 0, 6);
+			b.ground = in.readFloat();
 			for (int a = in.readInt(); a > 0; a--) {
 				b.anims.add(new Anim(in.readByte(), in.readByte() != 0, in.readFloat(), in.readFloat(), in.readFloat()));
 			}
@@ -100,7 +103,7 @@ public final class MegaModel {
 	}
 
 	/** 姿勢を決めた後の root から、各部位に付いた飾りを描く。 */
-	public void render(ModelPart root, PoseStack.Pose base, VertexConsumer out, float ageTicks, int light, int overlay) {
+	public void render(ModelPart root, PoseStack.Pose base, VertexConsumer out, float ageTicks, int light, int overlay, float grow, boolean ground) {
 		PoseStack ps = new PoseStack();
 		ps.last().pose().set(base.pose());
 		ps.last().normal().set(base.normal());
@@ -117,15 +120,17 @@ public final class MegaModel {
 			if (shown) {
 				// ゲームのモデル空間（+Y下・-Z前）から飾りの空間（+Y上・+Z前）へ
 				ps.mulPose(new Quaternionf().rotationX((float) Math.PI));
-				draw(b, ps, out, time, light, overlay);
+				if (grow < 1) ps.scale(grow, grow, grow);
+				draw(b, ps, out, time, light, overlay, ground);
 			}
 			ps.popPose();
 		}
 	}
 
-	private static void draw(Bone b, PoseStack ps, VertexConsumer out, float t, int light, int overlay) {
+	private static void draw(Bone b, PoseStack ps, VertexConsumer out, float t, int light, int overlay, boolean ground) {
 		ps.pushPose();
 		float x = b.pose[0], y = b.pose[1], z = b.pose[2], rx = b.pose[3], ry = b.pose[4], rz = b.pose[5], sy = 1;
+		if (ground) rx += b.ground;
 		for (Anim a : b.anims) {
 			float v = a.spin ? (a.amp * t) % 360f : a.amp * (float) Math.sin(t * a.speed + a.phase);
 			switch (a.axis) {
@@ -151,7 +156,7 @@ public final class MegaModel {
 				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
 			}
 		}
-		for (Bone c : b.children) draw(c, ps, out, t, light, overlay);
+		for (Bone c : b.children) draw(c, ps, out, t, light, overlay, ground);
 		ps.popPose();
 	}
 }

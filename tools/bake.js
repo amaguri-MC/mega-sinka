@@ -19,7 +19,7 @@ for (const d of D) {
   const ps = Object.entries(d.parts); w.i(ps.length); for (const [n, q] of ps) { w.s(n); for (const v of [...(q.p || [0, 0, 0]), ...(q.r || [0, 0, 0]), ...(q.s || [1, 1, 1])]) w.f(v); }
   w.i(m.bones.length); let nq = 0;
   for (const b of m.bones) {
-    w.i(b.p ? m.bones.indexOf(b.p) : -1); w.s(b.p ? '' : b.part); b.base.forEach(w.f); const an = b.an || []; w.i(an.length); for (const a of an) { w.b(AX[a.a]); w.b(a.spin ? 1 : 0); w.f(a.spin || a.amp); w.f(a.spd || 0); w.f(a.ph || 0); }
+    w.i(b.p ? m.bones.indexOf(b.p) : -1); w.s(b.p ? '' : b.part); b.base.forEach(w.f); w.f(b.ground || 0); const an = b.an || []; w.i(an.length); for (const a of an) { w.b(AX[a.a]); w.b(a.spin ? 1 : 0); w.f(a.spin || a.amp); w.f(a.spd || 0); w.f(a.ph || 0); }
     const v = [];
     for (const r of g.draws.filter(q => q.b === b)) for (let t = r.first; t < r.first + r.count; t += 6) { const at8 = i => [...g.data.subarray((t + i) * 8, (t + i) * 8 + 8)]; v.push([at8(0), at8(1), at8(2), at8(5)]); }
     w.i(v.length); nq += v.length;

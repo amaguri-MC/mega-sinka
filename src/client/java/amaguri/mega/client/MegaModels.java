@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -21,8 +23,10 @@ public final class MegaModels {
 	private static final Map<String, MegaModel> BY_ENTITY = new HashMap<>();
 	private static final Map<String, MegaModel> BY_MODEL = new HashMap<>();
 	private static final List<MegaModel> ALL = new ArrayList<>();
-	/** false にしてリソースを読み直すと元の姿に戻る（見比べ用）。 */
-	public static volatile boolean enabled = true;
+	/** 描くmobのメガシンカの進み具合（0=元の姿、1=メガ形態）。 */
+	public static final RenderStateDataKey<Float> AMOUNT = RenderStateDataKey.create(() -> "mega3c:amount");
+	/** ドラゴンが地上で立つ姿か。 */
+	public static final RenderStateDataKey<Boolean> GROUND = RenderStateDataKey.create(() -> "mega3c:ground");
 
 	private MegaModels() {}
 
@@ -47,14 +51,16 @@ public final class MegaModels {
 	}
 
 	public static MegaModel forEntity(Identifier id) {
-		return enabled && id.getNamespace().equals("minecraft") ? BY_ENTITY.get(id.getPath()) : null;
+		return id.getNamespace().equals("minecraft") ? BY_ENTITY.get(id.getPath()) : null;
 	}
 
-	/** 読み込まれたばかりのモデルの初期姿勢を書き換える。初期姿勢なので、歩きなどの動きはそのまま乗る。 */
+	/** 読み込まれたばかりのモデルに、元の姿とメガ形態の2つの初期姿勢を覚えさせる。初期姿勢なので、歩きなどの動きはそのまま乗る。 */
 	public static void apply(ModelLayerLocation where, ModelPart root) {
-		if (!enabled || !where.model().getNamespace().equals("minecraft")) return;
+		if (!where.model().getNamespace().equals("minecraft")) return;
 		MegaModel m = BY_MODEL.get(where.model().getPath());
 		if (m == null) return;
+		List<ModelPart> changing = new ArrayList<>();
+		Map<ModelPart, PartPose> mega = new HashMap<>();
 		boolean main = where.layer().equals("main");
 		for (MegaModel.Tweak t : m.tweaks) {
 			List<ModelPart> c = find(root, t.part());
@@ -65,7 +71,7 @@ public final class MegaModels {
 			ModelPart p = c.get(c.size() - 1);
 			PartPose o = p.getInitialPose();
 			float d = (float) (Math.PI / 180);
-			set(p, new PartPose(o.x() + t.px(), o.y() + t.py(), o.z() + t.pz(), o.xRot() + t.rx() * d, o.yRot() + t.ry() * d,
+			mega.put(p, new PartPose(o.x() + t.px(), o.y() + t.py(), o.z() + t.pz(), o.xRot() + t.rx() * d, o.yRot() + t.ry() * d,
 				o.zRot() + t.rz() * d, o.xScale() * t.sx(), o.yScale() * t.sy(), o.zScale() * t.sz()));
 		}
 		// 足の裏が地面（モデル空間の y=24）に着くように全体を上げ下げする
@@ -73,19 +79,32 @@ public final class MegaModels {
 		if (!m.legPart.isEmpty()) {
 			List<ModelPart> c = find(root, m.legPart);
 			if (c != null) {
-				foot = m.legLength * c.get(c.size() - 1).getInitialPose().yScale();
-				for (int i = 1; i < c.size(); i++) foot += c.get(i).getInitialPose().y();
+				ModelPart leg = c.get(c.size() - 1);
+				foot = m.legLength * mega.getOrDefault(leg, leg.getInitialPose()).yScale();
+				for (int i = 1; i < c.size(); i++) foot += mega.getOrDefault(c.get(i), c.get(i).getInitialPose()).y();
 			} else if (main) LOG.warn("[{}] 足がない: {}", where, m.legPart);
 		}
 		PartPose o = root.getInitialPose();
 		float s = m.rootScale;
-		set(root, new PartPose(o.x() * s, o.y() + 24 - foot * s - m.lift, o.z() * s, o.xRot(), o.yRot(), o.zRot(),
+		mega.put(root, new PartPose(o.x() * s, o.y() + 24 - foot * s - m.lift, o.z() * s, o.xRot(), o.yRot(), o.zRot(),
 			o.xScale() * s, o.yScale() * s, o.zScale() * s));
+		for (Map.Entry<ModelPart, PartPose> e : mega.entrySet()) {
+			((ModelPartChildren) (Object) e.getKey()).mega3c$poses(e.getKey().getInitialPose(), e.getValue());
+			changing.add(e.getKey());
+		}
+		((ModelPartChildren) (Object) root).mega3c$changing(changing);
 	}
 
-	private static void set(ModelPart p, PartPose pose) {
-		p.setInitialPose(pose);
-		p.resetPose();
+	/** 同じモデルを普通のmobとメガ形態で使い回すので、姿勢を決める直前に描く相手に合わせる。 */
+	public static void choose(ModelPart root, Object state) {
+		List<ModelPart> parts = ((ModelPartChildren) (Object) root).mega3c$changing();
+		if (parts == null) return;
+		float t = amount(state);
+		for (ModelPart p : parts) ((ModelPartChildren) (Object) p).mega3c$blend(t);
+	}
+
+	public static float amount(Object state) {
+		return state instanceof FabricRenderState s ? s.getDataOrDefault(AMOUNT, 0f) : 0f;
 	}
 
 	/** 名前で部位を探し、root からその部位までの並びを返す。"root" は root 自身。無ければ null。 */

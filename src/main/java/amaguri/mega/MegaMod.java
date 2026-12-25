@@ -1,0 +1,220 @@
+package amaguri.mega;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.serialization.Codec;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** プレイヤーに倒されたmobは、死なずにメガシンカして体力を増やして立ち上がる。もう一度倒すと本当に倒れる。 */
+public final class MegaMod implements ModInitializer {
+	public static final Logger LOG = LoggerFactory.getLogger("mega3c");
+	/** 見た目ができているmob。tools/defs.js の entities と同じ。 */
+	private static final Set<String> MOBS = Set.of("zombie", "skeleton", "creeper", "spider", "enderman", "witch", "cow", "chicken",
+		"wolf", "bee", "iron_golem", "ender_dragon");
+	/** 演出の長さと、姿が変わる瞬間（残り時間）。20 = 1秒 */
+	public static final int EVOLVE_TICKS = 50;
+	private static final int CHANGE_AT = 18;
+	private static final Identifier HEALTH = Identifier.fromNamespaceAndPath("mega3c", "health");
+
+	/** メガシンカした時刻（ゲーム時間）。付いていればメガ形態。クライアントはこの時刻から姿を膨らませる。 */
+	public static final AttachmentType<Long> MEGA = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mega3c", "mega"),
+		b -> b.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** 演出の残り時間。付いている間は動かず、傷つかない。 */
+	public static final AttachmentType<Integer> EVOLVING = AttachmentRegistry.createPersistent(
+		Identifier.fromNamespaceAndPath("mega3c", "evolving"), Codec.INT);
+	/** ドラゴンが地上で立っている形態か。 */
+	public static final AttachmentType<Boolean> GROUND = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mega3c", "ground"),
+		b -> b.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+	private static final Set<LivingEntity> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
+
+	private static final class Config {
+		/** メガ形態の最大体力は元の何倍か。 */
+		double healthMultiplier = 2.0;
+	}
+
+	private static Config config = new Config();
+
+	@Override
+	public void onInitialize() {
+		loadConfig();
+		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> !tryEvolve(e, source));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) ->
+			!at(e).hasAttached(EVOLVING) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
+		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
+			if (e instanceof LivingEntity l && at(e).hasAttached(EVOLVING)) ACTIVE.add(l);
+		});
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (ACTIVE.isEmpty()) return;
+			for (LivingEntity e : ACTIVE.toArray(new LivingEntity[0])) {
+				if (e == null || e.isRemoved()) ACTIVE.remove(e);
+				else if (e.level() == level) tick(level, e);
+			}
+		});
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("mega")
+			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.argument("targets", EntityArgument.entities())
+				.then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> {
+					Collection<? extends Entity> list = EntityArgument.getEntities(c, "targets");
+					boolean on = BoolArgumentType.getBool(c, "on");
+					int n = 0;
+					for (Entity e : list) {
+						if (!(e instanceof LivingEntity l) || !canEvolve(l) || isMega(l) == on) continue;
+						// 試し用なので演出なしですぐ切り替える
+						if (on) setMega(l, l.level().getGameTime() - 100);
+						else clear(l);
+						n++;
+					}
+					int count = n;
+					c.getSource().sendSuccess(() -> Component.literal(count + "体のメガシンカを" + (on ? "オン" : "オフ") + "にした"), true);
+					return n;
+				})))));
+	}
+
+	private static void loadConfig() {
+		Path p = FabricLoader.getInstance().getConfigDir().resolve("mega3c.json");
+		Gson gson = new GsonBuilder().setPrettyPrinting().create();
+		try {
+			if (Files.exists(p)) {
+				Config c = gson.fromJson(Files.readString(p), Config.class);
+				if (c != null) config = c;
+			}
+			if (!(config.healthMultiplier >= 1 && config.healthMultiplier <= 100)) config.healthMultiplier = 2.0;
+			Files.writeString(p, gson.toJson(config));
+		} catch (IOException | JsonSyntaxException e) {
+			LOG.warn("設定を読めないので初期値を使う: {}", e.toString());
+			config = new Config();
+		}
+	}
+
+	private static AttachmentTarget at(Entity e) {
+		return (AttachmentTarget) e;
+	}
+
+	public static boolean isMega(Entity e) {
+		return at(e).hasAttached(MEGA);
+	}
+
+	public static boolean canEvolve(LivingEntity e) {
+		Identifier id = EntityType.getKey(e.getType());
+		return e instanceof Mob && !e.isBaby() && id.getNamespace().equals("minecraft") && MOBS.contains(id.getPath());
+	}
+
+	/** true を返したら、このmobはまだ死なない。 */
+	private static boolean tryEvolve(LivingEntity e, DamageSource source) {
+		if (!(e.level() instanceof ServerLevel level) || isMega(e) || at(e).hasAttached(EVOLVING) || !canEvolve(e)) return false;
+		// /kill・奈落はそのまま消える。日光や落下など、プレイヤーが関わっていない死に方では進化しない
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+		if (!(source.getEntity() instanceof Player) && !(e.getKillCredit() instanceof Player)) return false;
+		e.setHealth(1);
+		e.clearFire();
+		e.stopRiding();
+		at(e).setAttached(EVOLVING, EVOLVE_TICKS);
+		ACTIVE.add(e);
+		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2f, .6f);
+		return true;
+	}
+
+	private static void tick(ServerLevel level, LivingEntity e) {
+		Integer left = at(e).getAttached(EVOLVING);
+		if (left == null) {
+			ACTIVE.remove(e);
+			return;
+		}
+		e.setDeltaMovement(0, e instanceof EnderDragon ? 0 : Math.min(0, e.getDeltaMovement().y), 0);
+		if (e instanceof Mob m && !(e instanceof EnderDragon)) {
+			m.setTarget(null);
+			m.getNavigation().stop();
+		}
+		if (e instanceof Creeper c) c.setSwellDir(-1);
+		double w = e.getBbWidth(), h = e.getBbHeight(), y = e.getY() + h / 2;
+		if (left > CHANGE_AT) {
+			// 光の粒が回りながら中心へ集まる
+			double k = (left - CHANGE_AT) / (double) (EVOLVE_TICKS - CHANGE_AT), r = w * .6 + 2.4 * k;
+			for (int i = 0; i < 6; i++) {
+				double a = left * .45 + i * Math.PI / 3;
+				level.sendParticles(ParticleTypes.END_ROD, e.getX() + Math.cos(a) * r, y + Math.sin(left * .3 + i) * h * .6, e.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+			}
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), y, e.getZ(), 4, w * .5, h * .4, w * .5, .1);
+		} else if (left == CHANGE_AT) {
+			setMega(e, level.getGameTime());
+			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, e.getX(), y, e.getZ(), 1, 0, 0, 0, 0);
+			level.sendParticles(ParticleTypes.END_ROD, e.getX(), y, e.getZ(), 60, w * .3, h * .3, w * .3, .35);
+			level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.4f, 1.3f);
+			for (Player p : level.players()) {
+				double dx = p.getX() - e.getX(), dz = p.getZ() - e.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+				if (d < 5 + w && d > .01 && !p.isSpectator() && Math.abs(p.getY() - e.getY()) < 5) {
+					p.push(dx / d * 1.1, .45, dz / d * 1.1);
+					p.hurtMarked = true;
+				}
+			}
+		}
+		if (left <= 1) {
+			at(e).removeAttached(EVOLVING);
+			ACTIVE.remove(e);
+		} else at(e).setAttached(EVOLVING, left - 1);
+	}
+
+	private static void setMega(LivingEntity e, long when) {
+		at(e).setAttached(MEGA, when);
+		AttributeInstance max = e.getAttribute(Attributes.MAX_HEALTH);
+		if (max != null) {
+			max.removeModifier(HEALTH);
+			max.addPermanentModifier(new AttributeModifier(HEALTH, config.healthMultiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		e.setHealth(e.getMaxHealth());
+	}
+
+	private static void clear(LivingEntity e) {
+		at(e).removeAttached(MEGA);
+		at(e).removeAttached(EVOLVING);
+		AttributeInstance max = e.getAttribute(Attributes.MAX_HEALTH);
+		if (max != null) max.removeModifier(HEALTH);
+		e.setHealth(Math.min(e.getHealth(), e.getMaxHealth()));
+	}
+
+	public static double healthMultiplier() {
+		return config.healthMultiplier;
+	}
+}

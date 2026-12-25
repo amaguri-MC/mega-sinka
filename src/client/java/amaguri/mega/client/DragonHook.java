@@ -15,7 +15,7 @@ public final class DragonHook {
 
 	public static SubmitNodeCollector wrap(SubmitNodeCollector real, EnderDragonRenderState state) {
 		MegaModel mega = MegaModels.forEntity(Identifier.withDefaultNamespace("ender_dragon"));
-		if (mega == null || state.isInvisible || state.deathTime > 100) return real;
+		if (mega == null || MegaModels.amount(state) <= 0 || state.isInvisible || state.deathTime > 100) return real;
 		boolean[] done = {false};
 		return (SubmitNodeCollector) proxy(real, real, mega, state, done);
 	}
