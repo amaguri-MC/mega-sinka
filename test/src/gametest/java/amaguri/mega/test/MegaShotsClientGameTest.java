@@ -66,7 +66,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			nbt = "";
 			// 地上に立つドラゴン
 			ground = true;
-			Shot d = new Shot("ender_dragon", 5.2, 27, 0);
+			Shot d = new Shot("ender_dragon", 4.6, 19, 0);
 			pose(ctx, sp, d, "7_tachi_naname", 38, 8);
 			pose(ctx, sp, d, "7_tachi_shomen", 0, 5);
 			pose(ctx, sp, d, "7_tachi_yoko", 88, 5);

@@ -179,8 +179,12 @@ public final class MegaMod implements ModInitializer {
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), y, e.getZ(), 4, w * .5, h * .4, w * .5, .1);
 		} else if (left == CHANGE_AT) {
 			setMega(e, level.getGameTime());
-			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, e.getX(), y, e.getZ(), 1, 0, 0, 0, 0);
-			level.sendParticles(ParticleTypes.END_ROD, e.getX(), y, e.getZ(), 60, w * .3, h * .3, w * .3, .35);
+			// 姿が見えるように煙は使わず、足元から外へ広がる光の輪にする
+			for (int i = 0; i < 40; i++) {
+				double a = i * Math.PI / 20, c = Math.cos(a), s = Math.sin(a);
+				level.sendParticles(ParticleTypes.END_ROD, e.getX() + c * (w * .6 + .6), e.getY() + .15, e.getZ() + s * (w * .6 + .6), 0, c, .05, s, .55);
+			}
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), y, e.getZ(), 40, w * .7, h * .6, w * .7, .5);
 			level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.4f, 1.3f);
 			for (Player p : level.players()) {
 				double dx = p.getX() - e.getX(), dz = p.getZ() - e.getZ(), d = Math.sqrt(dx * dx + dz * dz);

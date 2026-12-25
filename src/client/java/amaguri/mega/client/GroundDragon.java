@@ -61,7 +61,6 @@ public final class GroundDragon {
 		ModelPart body = part(root, "body"), hip = part(root, "left_hind_leg");
 		rot(body, BODY + breath * .5f);
 		body.setPos(0, hipY - ry(BODY, hip.y, hip.z), 4 - rz(BODY, hip.y, hip.z));
-		body.zScale = .86f;
 
 		// 腕：体の前で構える
 		for (int i = 0; i < 2; i++) {
@@ -99,8 +98,8 @@ public final class GroundDragon {
 		rot(part(root, "jaw"), 9 + breath * 3);
 
 		// 尾：腰から下りて、地面を這う
-		y = body.y + ry(BODY, 12, 42 * body.zScale);
-		z = body.z + rz(BODY, 12, 42 * body.zScale);
+		y = body.y + ry(BODY, 12, 42);
+		z = body.z + rz(BODY, 12, 42);
 		x = 0;
 		float side = 0;
 		for (int i = 0; i < 12; i++) {
