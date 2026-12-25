@@ -21,7 +21,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	private static final Shot[] SHOTS = {
 		new Shot("zombie", 1.25, 5.2, 0), new Shot("skeleton", 1.35, 5.6, 0), new Shot("creeper", 1.2, 5.8, 0), new Shot("spider", .9, 6.4, 0),
 		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.45, 6.4, 0), new Shot("cow", 1.2, 6.6, 0), new Shot("chicken", .95, 4.8, 0),
-		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .8, 5.2, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
+		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .9, 6, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
 	private static final int Y = 200;
 	private static String nbt = "";
 
@@ -48,6 +48,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			for (Shot s : SHOTS) {
 				pose(ctx, sp, s, "1_mega", 35, 12);
 				pose(ctx, sp, s, "2_ushiro", 150, 18);
+				pose(ctx, sp, s, "6_naname", 62, 16);
 				pose(ctx, sp, s, "3_yoko", 88, 6);
 				pose(ctx, sp, s, "4_shomen", 0, 6);
 			}
