@@ -1,5 +1,6 @@
 package amaguri.mega;
 
+import amaguri.mega.mixin.CreeperAccessor;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
@@ -68,6 +69,11 @@ public final class MegaMod implements ModInitializer {
 		b -> b.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
 	private static final Set<LivingEntity> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
+
+	/** 針を戻せるmob（ハチ。mixin が実装する）。 */
+	public interface Stinger {
+		void mega3c$regrow();
+	}
 
 	private static final class Config {
 		/** メガ形態の最大体力は元の何倍か。 */
@@ -146,12 +152,14 @@ public final class MegaMod implements ModInitializer {
 		if (!(e.level() instanceof ServerLevel level) || isMega(e) || at(e).hasAttached(EVOLVING) || !canEvolve(e)) return false;
 		// /kill・奈落はそのまま消える。日光や落下など、プレイヤーが関わっていない死に方では進化しない
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-		if (!(source.getEntity() instanceof Player) && !(e.getKillCredit() instanceof Player)) return false;
+		// （ドラゴンはベッドの爆発など、誰の攻撃か分からない倒され方でも進化する）
+		if (!(e instanceof EnderDragon) && !(source.getEntity() instanceof Player) && !(e.getKillCredit() instanceof Player)) return false;
 		e.setHealth(1);
 		e.clearFire();
 		e.stopRiding();
 		at(e).setAttached(EVOLVING, EVOLVE_TICKS);
 		ACTIVE.add(e);
+		defuse(e);
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2f, .6f);
 		return true;
 	}
@@ -167,7 +175,7 @@ public final class MegaMod implements ModInitializer {
 			m.setTarget(null);
 			m.getNavigation().stop();
 		}
-		if (e instanceof Creeper c) c.setSwellDir(-1);
+		defuse(e);
 		double w = e.getBbWidth(), h = e.getBbHeight(), y = e.getY() + h / 2;
 		if (left > CHANGE_AT) {
 			// 光の粒が回りながら中心へ集まる
@@ -200,8 +208,17 @@ public final class MegaMod implements ModInitializer {
 		} else at(e).setAttached(EVOLVING, left - 1);
 	}
 
+	/** 着火済みのクリーパーが演出の途中で爆発しないように、導火線を消す。 */
+	private static void defuse(LivingEntity e) {
+		if (!(e instanceof Creeper c)) return;
+		c.getEntityData().set(CreeperAccessor.mega3c$ignited(), false);
+		((CreeperAccessor) c).mega3c$swell(0);
+		c.setSwellDir(-1);
+	}
+
 	private static void setMega(LivingEntity e, long when) {
 		at(e).setAttached(MEGA, when);
+		if (e instanceof Stinger s) s.mega3c$regrow();
 		AttributeInstance max = e.getAttribute(Attributes.MAX_HEALTH);
 		if (max != null) {
 			max.removeModifier(HEALTH);

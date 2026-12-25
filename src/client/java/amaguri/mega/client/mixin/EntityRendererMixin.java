@@ -22,7 +22,9 @@ public abstract class EntityRendererMixin {
 		Long since = ((AttachmentTarget) e).getAttached(MegaMod.MEGA);
 		float t = 0;
 		if (since != null) {
-			t = Math.min(1, Math.max(.02f, (e.level().getGameTime() - since + partial) / GROW));
+			float age = e.level().getGameTime() - since + partial;
+			// 別のワールドから持ってきて時刻が大きく巻き戻っている時は、変身済みとして扱う
+			t = age < -40 ? 1 : Math.min(1, Math.max(.02f, age / GROW));
 			// 少し行き過ぎずに、勢いよく膨らんで止まる
 			t = 1 - (1 - t) * (1 - t) * (1 - t);
 		}

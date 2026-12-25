@@ -17,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 
 /** 元の姿とメガ進化後を同じ構図で撮る。 */
@@ -88,8 +89,12 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		pose(ctx, sp, s, "9_shinka0", 35, 12);
 		float before = sv.computeOnServer(server -> find(server, s.id).getMaxHealth());
 		String hit = "damage @e[type=minecraft:" + s.id + ",limit=1,sort=nearest] 2000 minecraft:player_attack by @p";
+		if (s.id.equals("bee")) sv.runCommand("data merge entity @e[type=minecraft:bee,limit=1,sort=nearest] {HasStung:1b}");
+		if (s.id.equals("creeper")) sv.runCommand("data merge entity @e[type=minecraft:creeper,limit=1,sort=nearest] {ignited:1b}");
 		sv.runCommand(hit);
-		ctx.waitTicks(20);
+		ctx.waitTicks(3);
+		if (s.id.equals("creeper")) sv.runCommand("data merge entity @e[type=minecraft:creeper,limit=1,sort=nearest] {ignited:1b}");
+		ctx.waitTicks(17);
 		boolean film = s.id.equals("creeper");
 		if (film) ctx.takeScreenshot("creeper_9_shinka1");
 		sv.runCommand(hit); // 演出中は傷つかない
@@ -104,6 +109,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			if (e == null || !e.isAlive()) return "いなくなった";
 			if (!MegaMod.isMega(e)) return "メガシンカしていない";
 			if (Math.abs(e.getMaxHealth() - before * MegaMod.healthMultiplier()) > .01) return "最大体力 " + before + "→" + e.getMaxHealth();
+			if (e instanceof Bee b && b.hasStung()) return "針が戻っていない";
 			if (e.getHealth() < e.getMaxHealth() - 3) return "体力が満タンでない " + e.getHealth() + "/" + e.getMaxHealth();
 			return "";
 		});

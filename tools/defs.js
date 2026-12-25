@@ -128,7 +128,7 @@ def({ id: 'chicken', entities: ['chicken'], models: ['chicken', 'cold_chicken'],
   } });
 
 /* ===== オオカミ：たてがみが逆立ち、尾が三つに分かれる ===== */
-def({ id: 'wolf', entities: ['wolf'], models: ['wolf'], root: 1.4, legs: ['right_hind_leg', 8],
+def({ id: 'wolf', entities: ['wolf'], models: ['wolf', 'wolf_armor'], root: 1.4, legs: ['right_hind_leg', 8],
   parts: { head: { p: [0, -1.4, -1], s: [1.16, 1.16, 1.16] }, upper_body: { p: [0, -.6, 0], s: [1.2, 1.1, 1.22] }, right_front_leg: { s: [1.3, 1, 1.3] }, left_front_leg: { s: [1.3, 1, 1.3] }, tail: { s: [.02, .02, .02] } },
   build(m, at) {
     const wh = Mat.fur('#e4e1dc', '#a8b7c4'), gy = Mat.fur('#7f7d7c', '#4c5a6c'), bl = Mat.fur('#4c5a6c', '#8fd6f2'), fg = Mat.horn('#f0ead8'), gl = Mat.glow('#7fe4ff');

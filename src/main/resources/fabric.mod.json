@@ -8,6 +8,6 @@
 	"license": "All-Rights-Reserved",
 	"environment": "*",
 	"entrypoints": {"main": ["amaguri.mega.MegaMod"], "client": ["amaguri.mega.client.MegaClient"]},
-	"mixins": [{"config": "mega3c.client.mixins.json", "environment": "client"}],
+	"mixins": ["mega3c.mixins.json", {"config": "mega3c.client.mixins.json", "environment": "client"}],
 	"depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*"}
 }
