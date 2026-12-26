@@ -63,7 +63,10 @@ public final class MegaModels {
 		Map<ModelPart, PartPose> mega = new HashMap<>();
 		boolean main = where.layer().equals("main");
 		for (MegaModel.Tweak t : m.tweaks) {
-			List<ModelPart> c = find(root, t.part());
+			// "main:部位" は本体のモデルだけに効く（スライムの外側の体は、中身と同じ名前の部位を持つため）
+			boolean only = t.part().startsWith("main:");
+			if (only && !main) continue;
+			List<ModelPart> c = find(root, only ? t.part().substring(5) : t.part());
 			if (c == null) {
 				if (main) LOG.warn("[{}] 部位がない: {}", where, t.part());
 				continue;
