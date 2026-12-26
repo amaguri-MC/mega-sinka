@@ -35,7 +35,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("wither", 2.1, 15, .6), new Shot("elder_guardian", 1, 13, 2), new Shot("ravager", 1.3, 10, 0), new Shot("piglin", 1.4, 5.8, 0),
 		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .75, 4.8, 0), new Shot("slime", 1.2, 9, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("piglin", "hoglin", "cat", "slime");
+	private static final Set<String> WORK = Set.of();
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
