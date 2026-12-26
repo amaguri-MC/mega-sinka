@@ -181,7 +181,7 @@ def({ id: 'iron_golem', entities: ['iron_golem'], models: ['iron_golem'], root: 
 
 /* ===== ブタ：丸まった尻尾の「ぐるぐる」が全身に広がった姿。首元から尻尾の先まで、一本の太い輪で続いている ===== */
 def({ id: 'pig', entities: ['pig'], models: ['pig', 'cold_pig', 'warm_pig'], root: 1.36, legs: ['right_hind_leg', 6],
-  parts: { head: { p: [0, -.8, -1.8], s: [1.24, 1.24, 1.14] }, body: { p: [0, .2, 0], s: [1.08, 1, 1.1] }, right_front_leg: { p: [-2.6, 0, .3], s: [1.35, 1, 1.35] }, left_front_leg: { p: [2.6, 0, .3], s: [1.35, 1, 1.35] }, right_hind_leg: { p: [-2.6, 0, .3], s: [1.35, 1, 1.35] }, left_hind_leg: { p: [2.6, 0, .3], s: [1.35, 1, 1.35] } },
+  parts: { head: { p: [0, -.8, -1.8], s: [1.24, 1.24, 1.14] }, body: { p: [0, .4, .2], s: [.94, .96, 1] }, right_front_leg: { p: [-2.6, 0, .3], s: [1.35, 1, 1.35] }, left_front_leg: { p: [2.6, 0, .3], s: [1.35, 1, 1.35] }, right_hind_leg: { p: [-2.6, 0, .3], s: [1.35, 1, 1.35] }, left_hind_leg: { p: [2.6, 0, .3], s: [1.35, 1, 1.35] } },
   build(m, at, shed, only, tint) {
     const pk = Mat.soft('#f4f4f4'), pn = Mat.soft('#d9668a'), hf = Mat.soft('#b9345f'), no = Mat.soft('#7c2a45'), sw = Mat.soft('#d2476f'), mix = (a, b, k) => '#' + [1, 3, 5].map(q => Math.round(parseInt(a.substr(q, 2), 16) * (1 - k) + parseInt(b.substr(q, 2), 16) * k).toString(16).padStart(2, '0')).join(''), sk = c => { const t = Mat.soft(c); tint.add(t); return t; }; tint.add(pk);
     at('head'); m.box('head', -2.7, -3.6, 7.6, 5.4, 3.7, 2, pk); m.box('head', -2.2, -3.1, 9.5, 4.4, 2.7, .5, pn); both(q => m.box('head', X(q, .6, 1), -2.5, 9.95, 1, 1.5, .15, no));
@@ -190,13 +190,21 @@ def({ id: 'pig', entities: ['pig'], models: ['pig', 'cold_pig', 'warm_pig'], roo
     /* ほおの渦巻き */
     at('head'); both(q => { const M = 20; for (let i = 0; i < M; i++) { const f = k => { const a = k / M * Math.PI * 3.6 + 1, R = .2 + k / M * 1.9; return [Math.cos(a) * R, Math.sin(a) * R]; }, A = f(i), B = f(i + 1), l = Math.hypot(B[0] - A[0], B[1] - A[1]), n = 'sp' + q + i; m.bone(n, 'head', q * 4, -1.2 + A[1], 3.4 + A[0], Math.atan2(B[0] - A[0], B[1] - A[1]) / D2R, 0, 0); m.box(n, -.3, -.1, -.28, .6, l + .2, .56, sw); } });
     /* 胴から尻尾まで一本のらせん。軸は胴の中を後ろへ進み、おしりで上へ曲がる */
-    at('root'); const NB = 58, N = 100, ease = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-    const axis = []; { let y = -14.1, z = 6.2; for (let i = 0; i <= N + 1; i++) { const u = i / NB, a = 118 * ease(.86, 1.3, u) * D2R, st = i < NB ? 15.4 / NB : .56; axis.push([y, z, a]); y += Math.sin(a) * st; z -= Math.cos(a) * st; } }
-    const rad = i => { const u = i / NB, t = Math.max(0, (i - NB) / (N - NB)); return i <= NB ? 5.5 * (.86 + .14 * ease(0, .25, u)) * (1 - .42 * ease(.78, 1, u)) : 3.2 + 2.9 * ease(0, .3, t) - 4.4 * ease(.45, 1, t); };
-    const P = i => { const [y, z, a] = axis[i], g = i / 14.2 * Math.PI * 2 + Math.PI / 2, R = rad(i), c = Math.cos(g) * R, d = Math.sin(g) * R * (i < NB ? .94 : 1); return [c, y + Math.cos(a) * d, z + Math.sin(a) * d]; };
-    const Q = [0, axis[NB][0], axis[NB][1]], fi = -28 * D2R, loc = v => { const y = v[1] - Q[1], z = v[2] - Q[2]; return [v[0], y * Math.cos(fi) + z * Math.sin(fi), -y * Math.sin(fi) + z * Math.cos(fi)]; };
-    m.bone('tb', 'root', ...Q, -28); m.by.tb.an = [sway('sy', .08, 3.4), sway('rx', 3, 1.7), sway('rz', 3, 1.3)];
-    for (let i = 0; i < N; i++) { const tail = i >= NB, A = tail ? loc(P(i)) : P(i), B = tail ? loc(P(i + 1)) : P(i + 1), d = B.map((v, q) => v - A[q]), l = Math.hypot(...d), t = Math.max(0, (i - NB) / (N - NB)), w = tail ? 3.9 - 2.7 * Math.pow(t, 1.4) : 4.5 - .6 * ease(.75, 1, i / NB), n = 'co' + i; m.bone(n, tail ? 'tb' : 'root', ...A, Math.asin(d[2] / l) / D2R, 0, Math.atan2(-d[0], d[1]) / D2R); m.box(n, -w / 2, -.5, -w / 2, w, l + 1, w, sk(mix('#f4f4f4', '#dc5f9e', Math.pow(ease(.35, 1.75, i / NB), 1.2)))); }
+    at('root'); const NB = 60, N = 106, ease = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const axis = []; { let y = -14, z = 6.9, g = Math.PI / 2; for (let i = 0; i <= N + 1; i++) { const u = i / NB, a = 56 * ease(.88, 1.12, u) * D2R, st = i < NB ? 15.2 / NB : .46; axis.push([y, z, a, g]); y += Math.sin(a) * st; z -= Math.cos(a) * st; g += Math.PI * 2 / (i < NB ? 20 : 17.5); } }
+    const rad = i => { const u = i / NB, t = Math.max(0, (i - NB) / (N - NB)); return i <= NB ? 5.7 * (.84 + .16 * ease(0, .25, u)) * (1 - .3 * ease(.8, 1, u)) : 4 + 3 * ease(0, .3, t) - 4.6 * ease(.42, 1, t); };
+    const P = i => { const [y, z, a, g] = axis[i], R = rad(i), c = Math.cos(g) * R, d = Math.sin(g) * R; return [c, y + Math.cos(a) * d, z + Math.sin(a) * d]; };
+    const Q = [0, axis[NB][0], axis[NB][1]], fi = -34 * D2R, turn = v => [v[0], v[1] * Math.cos(fi) + v[2] * Math.sin(fi), -v[1] * Math.sin(fi) + v[2] * Math.cos(fi)];
+    m.bone('tb', 'root', ...Q, -34); m.by.tb.an = [sway('sy', .1, 3.4), sway('rx', 3.5, 1.7), sway('rz', 3.5, 1.3)];
+    for (let i = 0; i < N; i++) {
+      const tail = i >= NB; let A = P(i), d = P(i + 1).map((v, q) => v - A[q]), ax = [0, Math.sin(axis[i][2]), -Math.cos(axis[i][2])]; const l = Math.hypot(...d), t = Math.max(0, (i - NB) / (N - NB));
+      if (tail) { A = turn(A.map((v, q) => v - Q[q])); d = turn(d); ax = turn(ax); }
+      /* 向き: Y=輪の進む方向、X=らせんの軸、Z=外側。輪どうしがねじれない */
+      const Y = d.map(v => v / l), dot = ax[0] * Y[0] + ax[1] * Y[1] + ax[2] * Y[2]; let Xa = ax.map((v, q) => v - dot * Y[q]); const xl = Math.hypot(...Xa); Xa = Xa.map(v => v / xl); const Za = [Xa[1] * Y[2] - Xa[2] * Y[1], Xa[2] * Y[0] - Xa[0] * Y[2], Xa[0] * Y[1] - Xa[1] * Y[0]];
+      const n = 'co' + i, w = tail ? 4.4 - 3 * Math.pow(t, 1.3) : 4.6, col = sk(mix('#f4f4f4', '#dc5f9e', Math.pow(ease(.45, 1.7, i / NB), 1.15)));
+      m.bone(n, tail ? 'tb' : 'root', ...A, Math.atan2(Y[2], Za[2]) / D2R, Math.asin(Math.max(-1, Math.min(1, -Xa[2]))) / D2R, Math.atan2(Xa[1], Xa[0]) / D2R);
+      const e = .35 + w * .09; m.box(n, -w / 2, -e, -w * .3, w, l + e * 2, w * .6, col); m.box(n, -w * .31, -e, -w / 2, w * .62, l + e * 2, w, col);
+    }
     ['right_front_leg', 'left_front_leg', 'right_hind_leg', 'left_hind_leg'].forEach(n => { at(n); both(q => m.box(n, X(q, .15, 1.6), -6.02, 1.2, 1.6, 1.7, 1.5, hf)); });
   } });
 
