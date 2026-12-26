@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
@@ -33,11 +34,17 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 		boolean sheared = state instanceof SheepRenderState s && s.isSheared;
 		// 刈ったヒツジは毛の飾りも消える（竜の殻と同じ仕組み）
 		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
-		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : -1;
+		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p) : -1;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
 			// 描画は後でまとめて行われ、モデルは同じ種類のmobで使い回されるので、描く直前に姿勢を決め直す
 			model.setupAnim(state);
 			mega.render(model.root(), p, out, state.ageInTicks, light, overlay, grow, act, tint);
 		});
+	}
+
+	/** ブタは住む場所で肌の色が違うので、尻尾と鼻をそれに合わせる。 */
+	private static int pigSkin(PigRenderState s) {
+		String path = s.variant == null ? "" : s.variant.modelAndTexture().asset().id().getPath();
+		return path.contains("warm") ? 0xFFCB6A24 : path.contains("cold") ? 0xFFE0BE8C : 0xFFF5A6A5;
 	}
 }
