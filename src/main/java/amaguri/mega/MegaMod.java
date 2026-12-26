@@ -53,7 +53,7 @@ public final class MegaMod implements ModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("mega3c");
 	/** 見た目ができているmob。tools/defs.js の entities と同じ。 */
 	private static final Set<String> MOBS = Set.of("zombie", "skeleton", "creeper", "spider", "enderman", "witch", "cow", "chicken",
-		"wolf", "bee", "iron_golem", "ender_dragon");
+		"wolf", "bee", "iron_golem", "ender_dragon", "pig", "sheep", "blaze", "ghast", "phantom", "wither_skeleton", "warden", "guardian");
 	/** 演出の長さと、姿が変わる瞬間（残り時間）。20 = 1秒 */
 	public static final int EVOLVE_TICKS = 50;
 	private static final int CHANGE_AT = 18;

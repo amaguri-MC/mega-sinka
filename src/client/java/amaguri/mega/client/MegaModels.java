@@ -74,8 +74,9 @@ public final class MegaModels {
 			mega.put(p, new PartPose(o.x() + t.px(), o.y() + t.py(), o.z() + t.pz(), o.xRot() + t.rx() * d, o.yRot() + t.ry() * d,
 				o.zRot() + t.rz() * d, o.xScale() * t.sx(), o.yScale() * t.sy(), o.zScale() * t.sz()));
 		}
-		// 足の裏が地面（モデル空間の y=24）に着くように全体を上げ下げする
-		float foot = 24;
+		// 足の裏が地面（モデル空間の y=24）に着くように全体を上げ下げする。元から拡大されているモデル（ガストなど）は、その倍率も掛ける
+		PartPose o = root.getInitialPose();
+		float s = m.rootScale, foot = (24 - o.y()) / o.yScale();
 		if (!m.legPart.isEmpty()) {
 			List<ModelPart> c = find(root, m.legPart);
 			if (c != null) {
@@ -84,9 +85,7 @@ public final class MegaModels {
 				for (int i = 1; i < c.size(); i++) foot += mega.getOrDefault(c.get(i), c.get(i).getInitialPose()).y();
 			} else if (main) LOG.warn("[{}] 足がない: {}", where, m.legPart);
 		}
-		PartPose o = root.getInitialPose();
-		float s = m.rootScale;
-		mega.put(root, new PartPose(o.x() * s, o.y() + 24 - foot * s - m.lift, o.z() * s, o.xRot(), o.yRot(), o.zRot(),
+		mega.put(root, new PartPose(o.x() * s, 24 - foot * s * o.yScale() - m.lift, o.z() * s, o.xRot(), o.yRot(), o.zRot(),
 			o.xScale() * s, o.yScale() * s, o.zScale() * s));
 		for (Map.Entry<ModelPart, PartPose> e : mega.entrySet()) {
 			((ModelPartChildren) (Object) e.getKey()).mega3c$poses(e.getKey().getInitialPose(), e.getValue());

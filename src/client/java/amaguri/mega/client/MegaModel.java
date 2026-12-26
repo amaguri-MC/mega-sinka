@@ -107,7 +107,8 @@ public final class MegaModel {
 	}
 
 	/** 姿勢を決めた後の root から、各部位に付いた飾りを描く。 */
-	public void render(ModelPart root, PoseStack.Pose base, VertexConsumer out, float ageTicks, int light, int overlay, float grow, MegaPose act) {
+	/** tint は影なしの面（ヒツジの毛など）に掛ける色。-1 ならそのまま。 */
+	public void render(ModelPart root, PoseStack.Pose base, VertexConsumer out, float ageTicks, int light, int overlay, float grow, MegaPose act, int tint) {
 		PoseStack ps = new PoseStack();
 		ps.last().pose().set(base.pose());
 		ps.last().normal().set(base.normal());
@@ -125,13 +126,13 @@ public final class MegaModel {
 				// ゲームのモデル空間（+Y下・-Z前）から飾りの空間（+Y上・+Z前）へ
 				ps.mulPose(new Quaternionf().rotationX((float) Math.PI));
 				if (grow < 1) ps.scale(grow, grow, grow);
-				draw(b, ps, out, time, light, overlay, act);
+				draw(b, ps, out, time, light, overlay, act, tint);
 			}
 			ps.popPose();
 		}
 	}
 
-	private static void draw(Bone b, PoseStack ps, VertexConsumer out, float t, int light, int overlay, MegaPose act) {
+	private static void draw(Bone b, PoseStack ps, VertexConsumer out, float t, int light, int overlay, MegaPose act, int tint) {
 		ps.pushPose();
 		float x = b.pose[0], y = b.pose[1], z = b.pose[2], rx = b.pose[3], ry = b.pose[4], rz = b.pose[5], sy = 1;
 		if (act.ground()) rx += b.ground;
@@ -166,13 +167,13 @@ public final class MegaModel {
 			int l = q[i] == 1 ? FULL_BRIGHT : light;
 			for (int k = i + 4; k < i + 24; k += 5) {
 				VertexConsumer v = out.addVertex(pose, q[k] / 16f, q[k + 1] / 16f, q[k + 2] / 16f)
-					.setColor(-1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
+					.setColor(q[i] == 2 ? tint : -1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
 				// 光る面(1)と影なしの面(2)は向きで暗くならないように、いつも真上を向いた面として塗る
 				if (q[i] > 0) v.setNormal(0, 1, 0);
 				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
 			}
 		}
-		for (Bone c : b.children) draw(c, ps, out, t, light, overlay, act);
+		for (Bone c : b.children) draw(c, ps, out, t, light, overlay, act, tint);
 		ps.popPose();
 	}
 }

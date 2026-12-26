@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /** 元のmobの上に飾りを重ねる層。 */
@@ -29,11 +30,14 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 			int light, S state, int overlay) {
 		float grow = MegaModels.amount(state);
 		if (grow <= 0) return;
-		MegaPose act = MegaModels.pose(state);
+		boolean sheared = state instanceof SheepRenderState s && s.isSheared;
+		// 刈ったヒツジは毛の飾りも消える（竜の殻と同じ仕組み）
+		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
+		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : -1;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
 			// 描画は後でまとめて行われ、モデルは同じ種類のmobで使い回されるので、描く直前に姿勢を決め直す
 			model.setupAnim(state);
-			mega.render(model.root(), p, out, state.ageInTicks, light, overlay, grow, act);
+			mega.render(model.root(), p, out, state.ageInTicks, light, overlay, grow, act, tint);
 		});
 	}
 }

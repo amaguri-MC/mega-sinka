@@ -49,7 +49,7 @@ public final class MegaBallRenderer extends EntityRenderer<MegaBall, MegaBallRen
 		pose.translate(0, .3f, 0);
 		pose.mulPose(new Quaternionf().rotationY(s.dir).rotateX(s.ageInTicks * (s.kind == MegaBall.ORB ? .5f : .9f)));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(m.texture), (p, out) ->
-			m.render(root, p, out, s.ageInTicks, s.lightCoords, OverlayTexture.NO_OVERLAY, 1, MegaPose.NONE));
+			m.render(root, p, out, s.ageInTicks, s.lightCoords, OverlayTexture.NO_OVERLAY, 1, MegaPose.NONE, -1));
 		pose.popPose();
 		super.submit(s, pose, collector, camera);
 	}

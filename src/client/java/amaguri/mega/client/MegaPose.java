@@ -4,7 +4,7 @@ import amaguri.mega.Moves;
 
 /** 描く瞬間の動き。move=技、t=技が始まってからの tick、walk/phase=歩き、shed=殻がはがれた、yaw/pitch=首の向き。 */
 public record MegaPose(int move, float t, float walk, float phase, boolean ground, boolean shed, float yaw, float pitch, int param) {
-	public static final MegaPose NONE = new MegaPose(0, 0, 0, 0, false, false, 0, 8, 0);
+	public static final MegaPose NONE = new MegaPose(0, 0, 0, 0, false, false, 0, 8, 0), SHORN = new MegaPose(0, 0, 0, 0, false, true, 0, 8, 0);
 
 	/** a→b で 0→1、c→d で 1→0 になる、なめらかな山。 */
 	public static float bump(float t, float a, float b, float c, float d) {

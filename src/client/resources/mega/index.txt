@@ -11,4 +11,12 @@ chicken
 wolf
 bee
 iron_golem
+pig
+sheep
+blaze
+ghast
+phantom
+wither_skeleton
+warden
+guardian
 ender_dragon
