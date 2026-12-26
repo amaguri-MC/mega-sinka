@@ -44,7 +44,7 @@ jobs:
       - name: show logs
         if: always()
         run: |
-          for f in build/run/*/logs/latest.log build/*/logs/latest.log; do [ -f "$f" ] && { echo "== $f"; grep -n 'mega3c\|\[parts\]\|\[combat\]\|\[battle\]\|\[end\]\|\[flow\]\|ERROR\|Exception' "$f" | tail -n 600; tail -n 150 "$f"; }; done; true
+          for f in build/run/*/logs/latest.log build/*/logs/latest.log; do [ -f "$f" ] && { echo "== $f"; grep -n 'mega3c\|\\[combat\]\|\[battle\]\|\[end\]\|\[flow\]\|ERROR\|Exception' "$f" | tail -n 600; tail -n 150 "$f"; }; done; true
       - name: push screenshots to shots branch
         if: always()
         run: |

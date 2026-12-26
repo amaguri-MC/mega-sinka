@@ -4,12 +4,14 @@ import amaguri.mega.MegaMod;
 import amaguri.mega.Moves;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Locale;
+import java.util.Set;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -27,7 +29,15 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	private static final Shot[] SHOTS = {
 		new Shot("zombie", 1.25, 5.2, 0), new Shot("skeleton", 1.35, 5.6, 0), new Shot("creeper", 1.2, 5.8, 0), new Shot("spider", .9, 6.4, 0),
 		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.5, 7, 0), new Shot("cow", 1.2, 6.6, 0), new Shot("chicken", .95, 4.8, 0),
-		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .9, 6, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4)};
+		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .9, 6, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4),
+		new Shot("pig", .9, 5.6, 0), new Shot("sheep", 1.1, 6, 0), new Shot("blaze", 1.2, 6, .2), new Shot("ghast", 2.4, 17, 4), new Shot("phantom", .4, 6, 2),
+		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1)};
+	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
+	private static final Set<String> WORK = Set.of("pig", "sheep", "blaze", "ghast", "phantom", "wither_skeleton", "warden", "guardian");
+
+	private static boolean skip(Shot s) {
+		return !WORK.isEmpty() && !WORK.contains(s.id);
+	}
 	private static final int Y = 200;
 	private static String nbt = "";
 	private static boolean mega;
@@ -49,16 +59,17 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			sp.getConnection().waitForChunksRender(6000);
 			// 日光で燃えないように、画面に入らない高さへ小さな屋根を置く
 			sv.runCommand(String.format("fill -2 %d -2 2 %d 2 minecraft:glowstone", Y + 40, Y + 40));
-			for (Shot s : SHOTS) pose(ctx, sp, s, "0_moto", 35, 12);
+			for (Shot s : SHOTS) if (!skip(s)) pose(ctx, sp, s, "0_moto", 35, 12);
 			mega = true;
 			for (Shot s : SHOTS) {
-				if (s.id.equals("ender_dragon")) continue;
+				if (s.id.equals("ender_dragon") || skip(s)) continue;
 				pose(ctx, sp, s, "1_mega", 35, 12);
 				pose(ctx, sp, s, "2_ushiro", 150, 18);
 				pose(ctx, sp, s, "6_naname", 62, 16);
 				pose(ctx, sp, s, "3_yoko", 88, 6);
 				pose(ctx, sp, s, "4_shomen", 0, 6);
 			}
+			if (!WORK.isEmpty()) return;
 			// 子どもは元の姿のまま
 			nbt = ",IsBaby:1b,Age:-9000";
 			pose(ctx, sp, SHOTS[0], "5_kodomo", 35, 12);
@@ -307,14 +318,17 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		ctx.takeScreenshot(TestScreenshotOptions.of(s.id + "_" + name).withSize(1600, 900));
 	}
 
-	/** 元のモデルの部位名と箱の範囲を記録する（飾りの位置合わせに使う）。 */
+	/** 元のモデルの部位名・箱の範囲・置かれている位置と角度を記録する（飾りの位置合わせに使う）。 */
 	private static void dump() {
 		EntityModelSet set = EntityModelSet.vanilla();
-		for (Shot s : SHOTS) {
+		ModelLayers.getKnownLocations().sorted(java.util.Comparator.comparing(Object::toString)).forEach(l -> {
 			TreeMap<String, String> t = new TreeMap<>();
-			set.bakeLayer(new ModelLayerLocation(Identifier.withDefaultNamespace(s.id), "main")).visit(new PoseStack(), (p, path, i, c) ->
-				t.put(path + "#" + i, String.format(Locale.ROOT, "%.1f %.1f %.1f / %.1f %.1f %.1f", c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ)));
-			t.forEach((k, v) -> System.out.println("[parts] " + s.id + " " + k + " = " + v));
-		}
+			set.bakeLayer(l).visit(new PoseStack(), (p, path, i, c) -> {
+				var at = p.pose().getTranslation(new org.joml.Vector3f()).mul(16);
+				var r = p.pose().getUnnormalizedRotation(new org.joml.Quaternionf()).getEulerAnglesZYX(new org.joml.Vector3f()).mul((float) (180 / Math.PI));
+				t.put(path + "#" + i, String.format(Locale.ROOT, "%.1f %.1f %.1f / %.1f %.1f %.1f @ %.1f %.1f %.1f r %.0f %.0f %.0f", c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, at.x, at.y, at.z, r.x, r.y, r.z));
+			});
+			t.forEach((k, v) -> System.out.println("[parts] " + l.model().getPath() + "|" + l.layer() + " " + k + " = " + v));
+		});
 	}
 }
