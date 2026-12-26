@@ -183,7 +183,7 @@ def({ id: 'iron_golem', entities: ['iron_golem'], models: ['iron_golem'], root: 
 def({ id: 'ender_dragon', entities: ['ender_dragon'], models: ['ender_dragon'], root: 1, legs: null, lift: 0,
   parts: { head: { s: [1.08, 1.08, 1.08] }, left_wing: { s: [1.06, 1.15, 1.06] }, right_wing: { s: [1.06, 1.15, 1.06] } },
   build(m, at, shed, only) {
-    const sh = Mat.shell('#d9d2ea', '#8d6fc4'), sd = Mat.shell('#a68fd2', '#5b3f98'), tp = Mat.shell('#6d4bb4', '#3a2470'), gm = Mat.gem('#e04cff'), ey = Mat.glow('#ff4df0'), cr = Mat.crystal('#c04cff'), claw = Mat.horn('#e6def2'), hs = Mat.shell('#d9d2ea', '#8d6fc4'), hd = Mat.shell('#a68fd2', '#5b3f98'), hp = Mat.shell('#6d4bb4', '#3a2470'), cg = Mat.gem('#e04cff'), ve = Mat.glow('#c83cff'), au = Mat.flame('#ff9cff', '#8a1ee0');
+    const sh = Mat.shell('#9a55ee', '#5a24b4'), sd = Mat.shell('#7a3ad2', '#431a90'), tp = Mat.shell('#4c2196', '#2a1060'), gm = Mat.gem('#ff5cf0'), ey = Mat.glow('#ff4df0'), cr = Mat.crystal('#c04cff'), claw = Mat.horn('#e6def2'), hs = Mat.shell('#8a48e0', '#6a30c4'), hd = Mat.shell('#b88cf0', '#8a50dc'), hp = Mat.shell('#efe4ff', '#c8a6f4'), cg = Mat.gem('#e04cff'), ve = Mat.glow('#c83cff'), au = Mat.flame('#ff9cff', '#8a1ee0');
     [sh, sd, tp, gm].forEach(x => shed.add(x)); [ve, au].forEach(x => only.add(x));
     const rib = ['#2c1d4a', '#4a2a86', '#7a35c4', '#b044ec', '#f07cff'].map((c, i) => i > 3 ? Mat.glow(c) : Mat.skin(c));
     /* 丸みのある殻：外へ行くほど小さい板を重ねる。a=厚みの軸 */
