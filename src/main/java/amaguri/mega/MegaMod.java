@@ -57,7 +57,7 @@ public final class MegaMod implements ModInitializer {
 	/** 演出の長さと、姿が変わる瞬間（残り時間）。20 = 1秒 */
 	public static final int EVOLVE_TICKS = 50;
 	private static final int CHANGE_AT = 18;
-	private static final Identifier HEALTH = Identifier.fromNamespaceAndPath("mega3c", "health");
+	private static final Identifier HEALTH = Identifier.fromNamespaceAndPath("mega3c", "health"), SIGHT = Identifier.fromNamespaceAndPath("mega3c", "sight");
 
 	/** メガシンカした時刻（ゲーム時間）。付いていればメガ形態。クライアントはこの時刻から姿を膨らませる。 */
 	public static final AttachmentType<Long> MEGA = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mega3c", "mega"),
@@ -258,6 +258,12 @@ public final class MegaMod implements ModInitializer {
 			max.addPermanentModifier(new AttributeModifier(HEALTH, config.healthMultiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		e.setHealth(e.getMaxHealth());
+		// 元のクリーパーは16ブロックより先の相手を見失うので、玉の届く所まで見えるようにする
+		AttributeInstance sight = e instanceof Creeper ? e.getAttribute(Attributes.FOLLOW_RANGE) : null;
+		if (sight != null) {
+			sight.removeModifier(SIGHT);
+			sight.addPermanentModifier(new AttributeModifier(SIGHT, 12, AttributeModifier.Operation.ADD_VALUE));
+		}
 	}
 
 	private static void clear(LivingEntity e) {
@@ -268,6 +274,8 @@ public final class MegaMod implements ModInitializer {
 		Moves.stop(e);
 		AttributeInstance max = e.getAttribute(Attributes.MAX_HEALTH);
 		if (max != null) max.removeModifier(HEALTH);
+		AttributeInstance sight = e.getAttribute(Attributes.FOLLOW_RANGE);
+		if (sight != null) sight.removeModifier(SIGHT);
 		e.setHealth(Math.min(e.getHealth(), e.getMaxHealth()));
 	}
 

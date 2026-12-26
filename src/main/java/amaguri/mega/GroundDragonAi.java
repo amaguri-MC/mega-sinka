@@ -242,8 +242,13 @@ public final class GroundDragonAi {
 		for (float side : new float[] {0, 35, -35, 75, -75}) {
 			Vec3 f = forward(angle + side);
 			double x = d.getX() + f.x * speed, z = d.getZ() + f.z * speed;
-			double g = floor(level, x + f.x * 1.5, d.getY(), z + f.z * 1.5);
-			if (Double.isNaN(g) || Math.abs(g - d.getY()) > 1.6) continue;
+			// 薄い壁や細い溝を見落とさないように、体の先まで何か所か調べる
+			boolean open = true;
+			for (double ahead = 0; open && ahead < 1.9; ahead += .45) {
+				double g = floor(level, x + f.x * ahead, d.getY(), z + f.z * ahead);
+				open = !Double.isNaN(g) && Math.abs(g - d.getY()) <= 1.6;
+			}
+			if (!open) continue;
 			d.setPos(x, d.getY(), z);
 			return true;
 		}

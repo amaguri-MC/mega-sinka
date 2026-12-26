@@ -196,7 +196,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			System.out.println("[battle] 壁 " + i * 20 + " " + state(sp, "ender_dragon"));
 		}
 		sv.runCommand(String.format("fill -4 %d -4 4 %d 4 minecraft:air", Y, Y + 6));
-		stage(ctx, sp, "creeper", ",attributes:[{id:\"minecraft:movement_speed\",base:0}]", 0, Y, 15);
+		stage(ctx, sp, "creeper", ",attributes:[{id:\"minecraft:movement_speed\",base:0}]", 0, Y, 20);
+		sv.runCommand("attribute @a[limit=1] minecraft:knockback_resistance base set 1");
 		sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
 		String last = "";
 		for (int i = 0; i < 260; i++) {
@@ -204,6 +205,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			String now = state(sp, "creeper").contains("shoot") ? "shoot" : "none";
 			if (now.equals("shoot") && !last.equals("shoot")) System.out.println("[battle] 玉の溜め開始 " + sv.computeOnServer(server -> server.overworld().getGameTime()));
 			last = now;
+			if (i % 65 == 0) System.out.println("[battle] 玉 " + state(sp, "creeper"));
 		}
 	}
 
@@ -220,7 +222,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		System.out.println("[end] 出現 " + state(sp, "ender_dragon"));
 		ctx.waitTicks(60);
 		// 柱(42,0)の向こう側の低い所で倒し、柱に引っかからずに島へ降りるかを見る
-		sv.runCommand("tp @e[type=minecraft:ender_dragon] 62 78 0");
+		sv.runCommand("execute in minecraft:the_end run tp @e[type=minecraft:ender_dragon] 62 78 0");
 		sv.runCommand(hit);
 		for (int i = 0; i < 12; i++) {
 			ctx.waitTicks(20);
