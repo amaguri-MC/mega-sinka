@@ -33,7 +33,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("pig", .9, 5.6, 0), new Shot("sheep", 1.1, 6, 0), new Shot("blaze", 1.2, 6, .2), new Shot("ghast", 2.4, 17, 4), new Shot("phantom", .4, 6, 2),
 		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("pig", "sheep", "blaze", "ghast", "phantom", "wither_skeleton", "warden", "guardian");
+	private static final Set<String> WORK = Set.of();
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -74,6 +74,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			nbt = ",IsBaby:1b,Age:-9000";
 			pose(ctx, sp, SHOTS[0], "5_kodomo", 35, 12);
 			pose(ctx, sp, SHOTS[6], "5_kodomo", 35, 12);
+			nbt = ",Color:14b";
+			pose(ctx, sp, SHOTS[13], "5_iro", 35, 12);
+			nbt = ",Sheared:1b";
+			pose(ctx, sp, SHOTS[13], "5_karita", 35, 12);
 			nbt = "";
 			// 地上に立つドラゴン
 			Shot d = new Shot("ender_dragon", 4.6, 19, 0);
