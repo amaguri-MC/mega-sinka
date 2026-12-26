@@ -55,6 +55,12 @@ const Mat = {
   /* 向きによる影を付けない素材（発光0.2 = bake.js が「影なし」の印にする） */
   fluff(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => { const tip = v === 0 ? 1 : v === h - 1 ? -1.5 : 0; return [...pick(r, 3.7 + tip + (hash2(u, 3, s) - .5) * 2.2 - (f === 'd' || f === 'b' ? 1 : 0)), .2]; }; },
   gold(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => [...pick(r, (f === 't' ? 3.9 : v === 0 && h > 1 ? 3.7 : 3) - (f === 'r' || f === 'l' ? .9 : f === 'd' ? 1.6 : 0) - (u === w - 1 && w > 1 ? .9 : 0)), .2]; },
+  /* なめらかな殻：継ぎ目も鋲もなく、上から下へ色が沈む */
+  shell(c, c2) { const r = ramp(c), q = ramp(c2); return (u, v, w, h, f, R, s) => { const k = h > 1 ? v / (h - 1) : .4, x = w > 1 ? Math.abs(u / (w - 1) - .42) : 0; let i = 4.9 - 2.2 * k - x * 1.5 + (vnoise(u / 6, v / 6, s) - .5) * .5; if (f === 't') i = 4.9 - x; if (f === 'd') i = 2.2; const low = h > 4 && v > h * .74 + Math.sin(u * .9 + s) * 1.1; return [...pick(low ? q : r, low ? i + 1 : i), 0]; }; },
+  /* 宝玉：斜めの面で輝く */
+  gem(c) { const a = hex(c); return (u, v, w, h, f, R) => { const d = (u / w + v / h) / 2, k = d < .3 ? .75 : d < .42 ? .25 : d > .82 ? -.32 : 0; return [...a.map(x => Math.round(k > 0 ? x + (255 - x) * k : x * (1 + k))), 1]; }; },
+  /* 翼の色：骨の側は体の黒、縁へ向かって鮮やかに */
+  dusk(c, c2, seg) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const p = u / w * seg, q = p - Math.floor(p), cut = Math.sin(q * Math.PI) * h * .15 + hash2(u >> 1, 1, s) * 1.6; if (v < cut) return null; const k = clamp((v - cut) / (h * .86), 0, 1); if (k > .55 && hash2(u, v, s) < (k - .55) / .45) return null; if (Math.min(q, 1 - q) * w / seg < 1) return [26, 20, 34, 0]; const n = (vnoise(u / 7, v / 5, s) - .5) * .25, m = clamp(k * 1.5 + n, 0, 1); return [...A.map((x, i) => Math.round(x + (B[i] - x) * Math.floor(m * 6) / 6)), v < cut + 2 ? 1 : 0]; }; },
   flame(a, b) { const A = hex(a), B = hex(b); return (u, v, w, h, f, R, s) => { const n = vnoise(u / 2.2, 1, s) * .7 + Math.abs(2 * (u + .5) / w - 1) * .35, k = v / h; if (k < n) return null; const q = clamp((k - n) / (1 - n + .01), 0, 1); return [...A.map((x, i) => Math.round(q > .8 ? x + (255 - x) * .55 : x * q + B[i] * (1 - q))), 1]; }; },
   /* 顔などの手描き。行=文字列、文字→素材 */
   pix(rows, map, base) { const M = {}; for (const k in map) M[k] = map[k]; return (u, v, w, h, f, R, s) => { if (f !== 'f') return base(u, v, w, h, f, R, s); const ch = (rows[v] || '')[u]; const m = M[ch]; return m ? (typeof m === 'string' ? [...hex(m), ch === ch.toUpperCase() && /[A-Z]/.test(ch) ? 1 : 0] : m(u, v, w, h, f, R, s)) : base(u, v, w, h, f, R, s); }; }
