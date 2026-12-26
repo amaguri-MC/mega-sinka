@@ -32,8 +32,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .9, 6, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4),
 		new Shot("pig", .9, 5.6, 0), new Shot("sheep", 1.1, 6, 0), new Shot("blaze", 1.2, 6, .2), new Shot("ghast", 1.2, 22, 5), new Shot("phantom", .4, 6, 2),
 		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1),
-		new Shot("wither", 1.9, 12, .6), new Shot("elder_guardian", 1, 13, 2), new Shot("ravager", 1.3, 10, 0), new Shot("piglin", 1.4, 5.8, 0),
-		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .55, 3.8, 0), new Shot("slime", .9, 6, 0)};
+		new Shot("wither", 2.1, 15, .6), new Shot("elder_guardian", 1, 13, 2), new Shot("ravager", 1.3, 10, 0), new Shot("piglin", 1.4, 5.8, 0),
+		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .75, 4.8, 0), new Shot("slime", 1.2, 9, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
 	private static final Set<String> WORK = Set.of("wither", "elder_guardian", "ravager", "piglin", "hoglin", "horse", "cat", "slime");
 
