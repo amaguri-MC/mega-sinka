@@ -179,14 +179,18 @@ def({ id: 'iron_golem', entities: ['iron_golem'], models: ['iron_golem'], root: 
     at('head'); for (let i = 0; i < 6; i++) chain(m, 'l' + i, 'head', [(i - 2.5) * 1.2, 11.6, -1.4 + (i % 2) * 1.6], [-34 - (i % 2) * 22, 0, (2.5 - i) * 13], [[2.8, 1.5], [2.4, 1, -18]], [lf], j => [sway('rx', 4, 1.5, i + j)]);
   } });
 
-/* ===== ブタ：丸まった尻尾が、体より大きなばねになる。ほかは太った体と大きな鼻だけ ===== */
+/* ===== ブタ：丸まった尻尾が、体より大きなばねになる。体は丸い樽、脇腹にも渦巻き ===== */
 def({ id: 'pig', entities: ['pig'], models: ['pig', 'cold_pig', 'warm_pig'], root: 1.36, legs: ['right_hind_leg', 6],
   parts: { head: { p: [0, -.6, -1.6], s: [1.2, 1.2, 1.12] }, body: { s: [1.26, 1.02, 1.16] }, right_front_leg: { p: [-1, 0, 0], s: [1.35, 1, 1.35] }, left_front_leg: { p: [1, 0, 0], s: [1.35, 1, 1.35] }, right_hind_leg: { p: [-1, 0, 0], s: [1.35, 1, 1.35] }, left_hind_leg: { p: [1, 0, 0], s: [1.35, 1, 1.35] } },
   build(m, at) {
-    const pk = Mat.soft('#eb9f9e'), pn = Mat.soft('#dd8788'), hf = Mat.horn('#5a3338'), mix = (a, b, k) => '#' + [1, 3, 5].map(q => Math.round(parseInt(a.substr(q, 2), 16) * (1 - k) + parseInt(b.substr(q, 2), 16) * k).toString(16).padStart(2, '0')).join('');
-    at('head'); m.box('head', -2.7, -3.6, 7.6, 5.4, 3.7, 2, pk); m.box('head', -2.2, -3.1, 9.5, 4.4, 2.7, .5, pn); both(q => m.box('head', X(q, .6, 1), -2.5, 9.95, 1, 1.5, .15, hf));
+    const pk = Mat.soft('#eb9f9e'), pn = Mat.soft('#d9668a'), hf = Mat.soft('#b9345f'), no = Mat.soft('#7c2a45'), sw = Mat.soft('#d2476f'), mix = (a, b, k) => '#' + [1, 3, 5].map(q => Math.round(parseInt(a.substr(q, 2), 16) * (1 - k) + parseInt(b.substr(q, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+    at('head'); m.box('head', -2.7, -3.6, 7.6, 5.4, 3.7, 2, pk); m.box('head', -2.2, -3.1, 9.5, 4.4, 2.7, .5, pn); both(q => m.box('head', X(q, .6, 1), -2.5, 9.95, 1, 1.5, .15, no));
     /* 巻き尾：付け根から輪が広がり、上へ向かって細くなるらせん。軸(+Y)ごと伸び縮みする */
-    at('root'); m.bone('tb', 'root', 0, -12.8, -7.6, -36); m.by.tb.an = [sway('sy', .13, 3.4), sway('rx', 5, 1.7), sway('rz', 5, 1.3)];
+    /* 丸い樽の体：胴の外側へ、段をつけてふくらませる */
+    at('root'); [[14.6, 7.4, 13.4], [12.6, 9, 14.6], [16.2, 5, 10.4], [9.4, 11.4, 12], [9, 7, 17.4]].forEach(([w, h, d]) => m.box('root', -w / 2, -14.5 - h / 2, -.4 - d / 2, w, h, d, pk));
+    /* 脇腹の渦巻き */
+    both(q => { const M = 26; for (let i = 0; i < M; i++) { const f = k => { const a = k / M * Math.PI * 4.4, R = .3 + k / M * 3.1; return [Math.cos(a) * R, Math.sin(a) * R]; }, A = f(i), B = f(i + 1), l = Math.hypot(B[0] - A[0], B[1] - A[1]), n = 'sp' + q + i; m.bone(n, 'root', q * 8.1, -14.5 + A[1], -.4 + A[0], Math.atan2(B[0] - A[0], B[1] - A[1]) / D2R, 0, 0); m.box(n, -.35 + q * .1, -.15, -.42, .7, l + .3, .84, sw); } });
+    m.bone('tb', 'root', 0, -13.2, -8.4, -36); m.by.tb.an = [sway('sy', .13, 3.4), sway('rx', 5, 1.7), sway('rz', 5, 1.3)];
     const N = 46, T = 2.7, P = i => { const k = i / N, a = k * T * Math.PI * 2 + Math.PI / 2, R = 7.6 * Math.min(1, k * 4.5) * (1 - Math.max(0, k - .55) * .95); return [Math.cos(a) * R, k * 21, Math.sin(a) * R]; };
     for (let i = 0; i < N; i++) { const A = P(i), B = P(i + 1), d = B.map((v, q) => v - A[q]), l = Math.hypot(...d), k = i / N, w = i < 3 ? 3.4 + i * .5 : 5 - Math.pow(k, 1.5) * 3.4, n = 'tl' + i; m.bone(n, 'tb', ...A, Math.asin(d[2] / l) / D2R, 0, Math.atan2(-d[0], d[1]) / D2R); m.box(n, -w / 2, -.45, -w / 2, w, l + .9, w, Mat.soft(mix('#eb9f9e', '#d23f6e', Math.max(0, k - .25) / .75))); }
     ['right_front_leg', 'left_front_leg', 'right_hind_leg', 'left_hind_leg'].forEach(n => { at(n); both(q => m.box(n, X(q, .15, 1.6), -6.02, 1.2, 1.6, 1.7, 1.5, hf)); });

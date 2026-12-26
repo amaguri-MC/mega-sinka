@@ -33,7 +33,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("pig", .9, 5.6, 0), new Shot("sheep", 1.1, 6, 0), new Shot("blaze", 1.2, 6, .2), new Shot("ghast", 1.2, 22, 5), new Shot("phantom", .4, 6, 2),
 		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("pig");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -69,6 +69,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 				pose(ctx, sp, s, "3_yoko", 88, 6);
 				pose(ctx, sp, s, "4_shomen", 0, 6);
 			}
+			for (String v : new String[] {"cold", "warm"}) {
+				nbt = ",variant:\"minecraft:" + v + "\"";
+				pose(ctx, sp, SHOTS[12], "5_" + v, 35, 12);
+			}
+			nbt = "";
 			if (!WORK.isEmpty()) return;
 			// 子どもは元の姿のまま
 			nbt = ",IsBaby:1b,Age:-9000";
