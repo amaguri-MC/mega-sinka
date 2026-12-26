@@ -186,9 +186,9 @@ def({ id: 'pig', entities: ['pig'], models: ['pig', 'cold_pig', 'warm_pig'], roo
     const pk = Mat.soft('#eb9f9e'), pn = Mat.soft('#dd8788'), hf = Mat.horn('#5a3338'), mix = (a, b, k) => '#' + [1, 3, 5].map(q => Math.round(parseInt(a.substr(q, 2), 16) * (1 - k) + parseInt(b.substr(q, 2), 16) * k).toString(16).padStart(2, '0')).join('');
     at('head'); m.box('head', -2.7, -3.6, 7.6, 5.4, 3.7, 2, pk); m.box('head', -2.2, -3.1, 9.5, 4.4, 2.7, .5, pn); both(q => m.box('head', X(q, .6, 1), -2.5, 9.95, 1, 1.5, .15, hf));
     /* 巻き尾：付け根から輪が広がり、上へ向かって細くなるらせん。軸(+Y)ごと伸び縮みする */
-    at('root'); m.bone('tb', 'root', 0, -12.8, -7.6, -46); m.by.tb.an = [sway('sy', .13, 3.4), sway('rx', 5, 1.7), sway('rz', 5, 1.3)];
-    const N = 40, T = 2.7, P = i => { const k = i / N, a = k * T * Math.PI * 2 + Math.PI / 2, R = 6 * Math.min(1, k * 4.5) * (1 - Math.max(0, k - .55) * .95); return [Math.cos(a) * R, k * 16.5, Math.sin(a) * R]; };
-    for (let i = 0; i < N; i++) { const A = P(i), B = P(i + 1), d = B.map((v, q) => v - A[q]), l = Math.hypot(...d), k = i / N, w = i < 3 ? 3 + i * .3 : 3.9 - Math.pow(k, 1.5) * 2.7, n = 'tl' + i; m.bone(n, 'tb', ...A, Math.asin(d[2] / l) / D2R, 0, Math.atan2(-d[0], d[1]) / D2R); m.box(n, -w / 2, -.45, -w / 2, w, l + .9, w, Mat.soft(mix('#eb9f9e', '#d23f6e', Math.max(0, k - .25) / .75))); }
+    at('root'); m.bone('tb', 'root', 0, -12.8, -7.6, -36); m.by.tb.an = [sway('sy', .13, 3.4), sway('rx', 5, 1.7), sway('rz', 5, 1.3)];
+    const N = 46, T = 2.7, P = i => { const k = i / N, a = k * T * Math.PI * 2 + Math.PI / 2, R = 7.6 * Math.min(1, k * 4.5) * (1 - Math.max(0, k - .55) * .95); return [Math.cos(a) * R, k * 21, Math.sin(a) * R]; };
+    for (let i = 0; i < N; i++) { const A = P(i), B = P(i + 1), d = B.map((v, q) => v - A[q]), l = Math.hypot(...d), k = i / N, w = i < 3 ? 3.4 + i * .5 : 5 - Math.pow(k, 1.5) * 3.4, n = 'tl' + i; m.bone(n, 'tb', ...A, Math.asin(d[2] / l) / D2R, 0, Math.atan2(-d[0], d[1]) / D2R); m.box(n, -w / 2, -.45, -w / 2, w, l + .9, w, Mat.soft(mix('#eb9f9e', '#d23f6e', Math.max(0, k - .25) / .75))); }
     ['right_front_leg', 'left_front_leg', 'right_hind_leg', 'left_hind_leg'].forEach(n => { at(n); both(q => m.box(n, X(q, .15, 1.6), -6.02, 1.2, 1.6, 1.7, 1.5, hf)); });
   } });
 
