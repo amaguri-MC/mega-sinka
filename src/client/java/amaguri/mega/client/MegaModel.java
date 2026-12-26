@@ -16,6 +16,7 @@ import org.joml.Quaternionf;
 public final class MegaModel {
 	private static final float RAD = (float) (Math.PI / 180);
 	private static final int FULL_BRIGHT = 0xF000F0;
+	private static final float[] NO_QUADS = {};
 
 	/** 部位の変更: ずらし p、角度 r（度）、倍率 s。 */
 	public record Tweak(String part, float px, float py, float pz, float rx, float ry, float rz, float sx, float sy, float sz) {}
@@ -28,6 +29,8 @@ public final class MegaModel {
 		final float[] pose = new float[6];
 		/** ドラゴンの地上形態のときだけ足す角度。 */
 		float ground;
+		/** 1=竜の殻がはがれたら消える、2=はがれた後だけ出る。 */
+		int tag;
 		final List<Anim> anims = new ArrayList<>();
 		/** 面ごとに 種類1（0=ふつう 1=発光 2=影なし）+ 法線3 + 頂点4×(xyzuv) = 24 */
 		float[] quads;
@@ -67,6 +70,7 @@ public final class MegaModel {
 			b.part = in.readUTF();
 			System.arraycopy(floats(in, 6), 0, b.pose, 0, 6);
 			b.ground = in.readFloat();
+			b.tag = in.readByte();
 			for (int a = in.readInt(); a > 0; a--) {
 				b.anims.add(new Anim(in.readByte(), in.readByte() != 0, in.readFloat(), in.readFloat(), in.readFloat()));
 			}
@@ -103,7 +107,7 @@ public final class MegaModel {
 	}
 
 	/** 姿勢を決めた後の root から、各部位に付いた飾りを描く。 */
-	public void render(ModelPart root, PoseStack.Pose base, VertexConsumer out, float ageTicks, int light, int overlay, float grow, boolean ground) {
+	public void render(ModelPart root, PoseStack.Pose base, VertexConsumer out, float ageTicks, int light, int overlay, float grow, MegaPose act) {
 		PoseStack ps = new PoseStack();
 		ps.last().pose().set(base.pose());
 		ps.last().normal().set(base.normal());
@@ -121,16 +125,17 @@ public final class MegaModel {
 				// ゲームのモデル空間（+Y下・-Z前）から飾りの空間（+Y上・+Z前）へ
 				ps.mulPose(new Quaternionf().rotationX((float) Math.PI));
 				if (grow < 1) ps.scale(grow, grow, grow);
-				draw(b, ps, out, time, light, overlay, ground);
+				draw(b, ps, out, time, light, overlay, act);
 			}
 			ps.popPose();
 		}
 	}
 
-	private static void draw(Bone b, PoseStack ps, VertexConsumer out, float t, int light, int overlay, boolean ground) {
+	private static void draw(Bone b, PoseStack ps, VertexConsumer out, float t, int light, int overlay, MegaPose act) {
 		ps.pushPose();
 		float x = b.pose[0], y = b.pose[1], z = b.pose[2], rx = b.pose[3], ry = b.pose[4], rz = b.pose[5], sy = 1;
-		if (ground) rx += b.ground;
+		if (act.ground()) rx += b.ground;
+		float size = 1;
 		for (Anim a : b.anims) {
 			float v = a.spin ? (a.amp * t) % 360f : a.amp * (float) Math.sin(t * a.speed + a.phase);
 			switch (a.axis) {
@@ -138,14 +143,25 @@ public final class MegaModel {
 				case 1 -> ry += v;
 				case 2 -> rz += v;
 				case 3 -> y += v;
-				default -> sy += v;
+				case 4 -> sy += v;
+				case 5 -> rx += a.amp * act.squeeze();
+				case 6 -> ry += a.amp * act.squeeze();
+				case 7 -> rz += a.amp * act.squeeze();
+				case 8 -> z += a.amp * act.squeeze();
+				default -> size = act.loaded();
 			}
 		}
 		ps.translate(x / 16f, y / 16f, z / 16f);
 		if (rx != 0 || ry != 0 || rz != 0) ps.mulPose(new Quaternionf().rotationZYX(rz * RAD, ry * RAD, rx * RAD));
 		if (sy != 1) ps.scale(1, sy, 1);
+		if (size <= .01f) {
+			ps.popPose();
+			return;
+		}
+		if (size != 1) ps.scale(size, size, size);
 		PoseStack.Pose pose = ps.last();
-		float[] q = b.quads;
+		boolean skip = b.tag == 1 && act.shed() || b.tag == 2 && !act.shed();
+		float[] q = skip ? NO_QUADS : b.quads;
 		for (int i = 0; i < q.length; i += 24) {
 			int l = q[i] == 1 ? FULL_BRIGHT : light;
 			for (int k = i + 4; k < i + 24; k += 5) {
@@ -156,7 +172,7 @@ public final class MegaModel {
 				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
 			}
 		}
-		for (Bone c : b.children) draw(c, ps, out, t, light, overlay, ground);
+		for (Bone c : b.children) draw(c, ps, out, t, light, overlay, act);
 		ps.popPose();
 	}
 }

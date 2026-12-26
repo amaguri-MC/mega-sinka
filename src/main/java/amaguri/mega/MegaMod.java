@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -75,9 +76,18 @@ public final class MegaMod implements ModInitializer {
 		void mega3c$regrow();
 	}
 
+	/** 玉を撃つmob（クリーパー。mixin が実装する）。 */
+	public interface Shooter {
+		CreeperCannon mega3c$cannon();
+	}
+
 	private static final class Config {
 		/** メガ形態の最大体力は元の何倍か。 */
 		double healthMultiplier = 2.0;
+		/** クリーパーの玉の直撃ダメージ（2 = ハート1個。難易度ノーマルの時の値）。 */
+		double creeperShotDamage = 6;
+		/** ドラゴンの地上技のダメージの倍率。 */
+		double dragonDamageMultiplier = 1;
 	}
 
 	private static Config config = new Config();
@@ -85,6 +95,8 @@ public final class MegaMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		loadConfig();
+		Moves.init();
+		MegaBall.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> !tryEvolve(e, source));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) ->
 			!at(e).hasAttached(EVOLVING) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
@@ -115,7 +127,25 @@ public final class MegaMod implements ModInitializer {
 					int count = n;
 					c.getSource().sendSuccess(() -> Component.literal(count + "体のメガシンカを" + (on ? "オン" : "オフ") + "にした"), true);
 					return n;
-				})))));
+				})))
+			// 試し用: 技を1つだけ出させる
+			.then(Commands.literal("move").then(Commands.argument("targets", EntityArgument.entities())
+				.then(Commands.argument("name", StringArgumentType.word()).suggests((c, b) -> {
+					Moves.NAMES.stream().skip(1).forEach(b::suggest);
+					return b.buildFuture();
+				}).executes(c -> {
+					int id = Moves.NAMES.indexOf(StringArgumentType.getString(c, "name")), n = 0;
+					for (Entity e : EntityArgument.getEntities(c, "targets")) {
+						if (id <= 0 || !isMega(e) || !(e.level() instanceof ServerLevel level)) continue;
+						if (e instanceof EnderDragon && id != Moves.SHOOT) ((GroundDragonAi.Body) e).mega3c$ai().begin(id);
+						else if (e instanceof Creeper k && id == Moves.SHOOT) ((Shooter) k).mega3c$cannon().begin(level, k);
+						else continue;
+						n++;
+					}
+					int count = n;
+					c.getSource().sendSuccess(() -> Component.literal(count + "体が技を出した"), false);
+					return n;
+				}))))));
 	}
 
 	private static void loadConfig() {
@@ -127,6 +157,8 @@ public final class MegaMod implements ModInitializer {
 				if (c != null) config = c;
 			}
 			if (!(config.healthMultiplier >= 1 && config.healthMultiplier <= 100)) config.healthMultiplier = 2.0;
+			if (!(config.creeperShotDamage >= 0 && config.creeperShotDamage <= 1000)) config.creeperShotDamage = 6;
+			if (!(config.dragonDamageMultiplier >= 0 && config.dragonDamageMultiplier <= 100)) config.dragonDamageMultiplier = 1;
 			Files.writeString(p, gson.toJson(config));
 		} catch (IOException | JsonSyntaxException e) {
 			LOG.warn("設定を読めないので初期値を使う: {}", e.toString());
@@ -219,6 +251,7 @@ public final class MegaMod implements ModInitializer {
 	private static void setMega(LivingEntity e, long when) {
 		at(e).setAttached(MEGA, when);
 		if (e instanceof Stinger s) s.mega3c$regrow();
+		if (e instanceof EnderDragon) at(e).setAttached(GROUND, true);
 		AttributeInstance max = e.getAttribute(Attributes.MAX_HEALTH);
 		if (max != null) {
 			max.removeModifier(HEALTH);
@@ -230,9 +263,20 @@ public final class MegaMod implements ModInitializer {
 	private static void clear(LivingEntity e) {
 		at(e).removeAttached(MEGA);
 		at(e).removeAttached(EVOLVING);
+		at(e).removeAttached(GROUND);
+		at(e).removeAttached(Moves.SHEDDED);
+		Moves.stop(e);
 		AttributeInstance max = e.getAttribute(Attributes.MAX_HEALTH);
 		if (max != null) max.removeModifier(HEALTH);
 		e.setHealth(Math.min(e.getHealth(), e.getMaxHealth()));
+	}
+
+	public static float creeperShot() {
+		return (float) config.creeperShotDamage;
+	}
+
+	public static double dragonDamage() {
+		return config.dragonDamageMultiplier;
 	}
 
 	public static double healthMultiplier() {

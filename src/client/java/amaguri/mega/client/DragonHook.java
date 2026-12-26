@@ -31,6 +31,7 @@ public final class DragonHook {
 				EntityModel<EnderDragonRenderState> model = (EntityModel<EnderDragonRenderState>) args[0];
 				int overlay = OverlayTexture.pack(0f, state.hasRedOverlay);
 				MegaLayer.submit(mega, model, (PoseStack) args[2], real, state.lightCoords, state, overlay);
+				if (state.deathTime <= 0) DragonBeam.submit(model, (PoseStack) args[2], real, state);
 			}
 			try {
 				Object r = method.invoke(target, args);

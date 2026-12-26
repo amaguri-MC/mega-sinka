@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "amaguri.mega.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["BeeMixin", "CreeperAccessor"],
+	"mixins": ["BeeMixin", "CreeperAccessor", "CreeperMixin", "EnderDragonMixin"],
 	"injectors": {"defaultRequire": 1}
 }

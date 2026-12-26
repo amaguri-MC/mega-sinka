@@ -1,6 +1,8 @@
 zombie
 skeleton
 creeper
+creeper_ball
+dragon_orb
 spider
 enderman
 witch

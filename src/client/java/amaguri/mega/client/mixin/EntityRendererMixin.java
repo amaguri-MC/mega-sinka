@@ -1,13 +1,19 @@
 package amaguri.mega.client.mixin;
 
+import amaguri.mega.GroundDragonAi;
+import amaguri.mega.GroundWalker;
 import amaguri.mega.MegaMod;
+import amaguri.mega.Moves;
 import amaguri.mega.client.MegaModels;
+import amaguri.mega.client.MegaPose;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -30,6 +36,15 @@ public abstract class EntityRendererMixin {
 		}
 		FabricRenderState s = (FabricRenderState) state;
 		s.setData(MegaModels.AMOUNT, t);
-		s.setData(MegaModels.GROUND, since != null && Boolean.TRUE.equals(((AttachmentTarget) e).getAttached(MegaMod.GROUND)));
+		s.setData(MegaModels.POSE, since == null ? MegaPose.NONE : mega3c$pose(e, partial));
+	}
+
+	@Unique
+	private static MegaPose mega3c$pose(Entity e, float partial) {
+		int id = Moves.id(e), param = Moves.param(e);
+		float t = Moves.time(e) + partial;
+		if (!(e instanceof EnderDragon d) || !GroundDragonAi.isGround(d)) return new MegaPose(id, t, 0, 0, false, false, 0, 8, param);
+		GroundWalker w = ((GroundWalker.Holder) d).mega3c$walker();
+		return new MegaPose(id, t, w.amount(partial), w.phase(partial), true, GroundDragonAi.isShed(d), w.yaw(partial), w.pitch(partial), param);
 	}
 }

@@ -1,11 +1,10 @@
 package amaguri.mega.test;
 
 import amaguri.mega.MegaMod;
-import amaguri.mega.client.GroundDragon;
+import amaguri.mega.Moves;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Locale;
 import java.util.TreeMap;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -32,7 +31,6 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	private static final int Y = 200;
 	private static String nbt = "";
 	private static boolean mega;
-	private static boolean ground;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -54,6 +52,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			for (Shot s : SHOTS) pose(ctx, sp, s, "0_moto", 35, 12);
 			mega = true;
 			for (Shot s : SHOTS) {
+				if (s.id.equals("ender_dragon")) continue;
 				pose(ctx, sp, s, "1_mega", 35, 12);
 				pose(ctx, sp, s, "2_ushiro", 150, 18);
 				pose(ctx, sp, s, "6_naname", 62, 16);
@@ -66,21 +65,150 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			pose(ctx, sp, SHOTS[6], "5_kodomo", 35, 12);
 			nbt = "";
 			// 地上に立つドラゴン
-			ground = true;
 			Shot d = new Shot("ender_dragon", 4.6, 19, 0);
 			pose(ctx, sp, d, "7_tachi_naname", 38, 8);
 			pose(ctx, sp, d, "7_tachi_shomen", 0, 5);
 			pose(ctx, sp, d, "7_tachi_yoko", 88, 5);
 			pose(ctx, sp, d, "7_tachi_ushiro", 145, 14);
-			for (int i = 0; i < 4; i++) {
-				GroundDragon.testWalk = (float) (i * Math.PI / 2);
-				pose(ctx, sp, d, "8_aruki" + i, 75, 5);
-			}
-			GroundDragon.testWalk = Float.NaN;
-			ground = false;
+			film(ctx, sp, d, "claw", 50, 12, 15, 24, 27);
+			film(ctx, sp, d, "tail", 40, 14, 20, 26);
+			film(ctx, sp, d, "charge", 70, 14, 26, 34);
+			film(ctx, sp, d, "stomp", 50, 14, 21, 30);
+			film(ctx, sp, d, "orbs", 55, 15, 19, 28);
+			film(ctx, sp, new Shot("ender_dragon", 4, 27, 0), "beam", 62, 18, 28, 42, 56);
+			film(ctx, sp, d, "shed", 40, 16, 23, 30, 50);
+			pose(ctx, sp, d, "7_tachi_yoko2", 88, 5);
+			film(ctx, sp, new Shot("creeper", 1.2, 5.8, 0), "shoot", 40, 24, 31, 33, 40);
 			mega = false;
 			for (Shot s : SHOTS) flow(ctx, sp, s);
+			combat(ctx, sp);
+			battle(ctx, sp);
+			theEnd(ctx, sp);
 		}
+	}
+
+	/** 技を出させて、決めた時刻に撮る。 */
+	private static void film(ClientGameTestContext ctx, TestSingleplayerContext sp, Shot s, String move, double yaw, int... at) {
+		pose(ctx, sp, s, "a_" + move + "_00", yaw, 8);
+		sp.getServer().runCommand("mega move @e[type=minecraft:" + s.id + "] " + move);
+		int now = 0;
+		for (int t : at) {
+			ctx.waitTicks(t - now);
+			now = t;
+			ctx.takeScreenshot(TestScreenshotOptions.of(String.format("%s_a_%s_%02d", s.id, move, t)).withSize(1600, 900));
+		}
+	}
+
+	private static void stage(ClientGameTestContext ctx, TestSingleplayerContext sp, String id, String extra, double x, double y, double z) {
+		var sv = sp.getServer();
+		sv.runCommand("tp @e[type=!player] 0 -300 0");
+		sv.runCommand("kill @e[type=!player]");
+		sv.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 0", x, y, z));
+		sv.runCommand("gamemode survival @a");
+		sv.runCommand("effect clear @a");
+		ctx.waitTicks(5);
+		sv.runCommand("summon minecraft:" + id + " 0 " + Y + " 0 {PersistenceRequired:1b,Rotation:[0f,0f]" + extra + "}");
+		sv.runCommand("mega @e[type=minecraft:" + id + "] true");
+		sv.runOnServer(server -> server.getPlayerList().getPlayers().forEach(p -> p.setHealth(p.getMaxHealth())));
+		ctx.waitTicks(5);
+	}
+
+	/** 技ごとに、当たる所と避けられる所に立って、減った体力を確かめる（ノーマル、防具なし）。 */
+	private static void combat(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		var sv = sp.getServer();
+		sv.runCommand("difficulty normal");
+		sv.runCommand("gamerule natural_health_regeneration false");
+		hit(ctx, sp, "claw", 0, 0, -5, 45, 16);
+		hit(ctx, sp, "claw", 0, 0, 7, 45, 0);
+		hit(ctx, sp, "tail", 6, 0, 0, 45, 8);
+		hit(ctx, sp, "charge", 0, 0, -13, 60, 12);
+		hit(ctx, sp, "charge", 8, 0, -10, 60, 0);
+		hit(ctx, sp, "stomp", 9, 0, 0, 55, 8);
+		sv.runCommand("setblock 9 " + Y + " 0 minecraft:stone");
+		hit(ctx, sp, "stomp", 9, 1, 0, 55, 0);
+		sv.runCommand("setblock 9 " + Y + " 0 minecraft:air");
+		hit(ctx, sp, "beam", 0, 0, -20, 78, 5);
+	}
+
+	private static void hit(ClientGameTestContext ctx, TestSingleplayerContext sp, String move, double x, double up, double z, int wait, double want) {
+		var sv = sp.getServer();
+		stage(ctx, sp, "ender_dragon", ",NoAI:1b,Silent:1b", x + .5 * Math.signum(x), Y + up, z);
+		sv.runCommand("mega move @e[type=minecraft:ender_dragon] " + move);
+		ctx.waitTicks(wait);
+		double lost = sv.computeOnServer(server -> {
+			var p = server.getPlayerList().getPlayers().get(0);
+			return (double) (p.getMaxHealth() - p.getHealth());
+		});
+		boolean ok = want == 0 ? lost == 0 : move.equals("beam") ? lost >= want : Math.abs(lost - want) < .1;
+		System.out.println("[combat] " + move + " (" + x + "," + up + "," + z + ") 減った体力 " + lost + " 予定 " + want + (ok ? " OK" : " NG"));
+	}
+
+	private static String state(TestSingleplayerContext sp, String id) {
+		return sp.getServer().computeOnServer(server -> {
+			for (var level : server.getAllLevels()) for (Entity e : level.getAllEntities()) {
+				if (e instanceof LivingEntity l && EntityType.getKey(e.getType()).getPath().equals(id)) {
+					var p = server.getPlayerList().getPlayers().get(0);
+					return String.format(Locale.ROOT, "技=%s 位置=%.1f,%.1f,%.1f 体力=%.0f/%.0f 相手まで=%.1f 相手の体力=%.1f", Moves.NAMES.get(Moves.id(e)), e.getX(), e.getY(), e.getZ(),
+						l.getHealth(), l.getMaxHealth(), Math.sqrt(p.distanceToSqr(e)), p.getHealth());
+				}
+			}
+			return "いない";
+		});
+	}
+
+	/** AIを動かしたままの戦いを撮る。 */
+	private static void battle(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		var sv = sp.getServer();
+		stage(ctx, sp, "creeper", "", 0, Y, 13);
+		sv.runCommand("tp @a 0 " + Y + " 13 180 0");
+		for (int i = 0; i < 16; i++) {
+			ctx.waitTicks(10);
+			if (i < 12) ctx.takeScreenshot(String.format("battle_creeper_%02d", i));
+			System.out.println("[battle] creeper " + i * 10 + " " + state(sp, "creeper"));
+		}
+		for (int half = 0; half < 2; half++) {
+			stage(ctx, sp, "ender_dragon", "", 0, Y, 20);
+			sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
+			sv.runCommand("attribute @a[limit=1] minecraft:knockback_resistance base set 1");
+			sv.runCommand("tp @a 0 " + Y + " 22 180 -8");
+			if (half == 1) sv.runOnServer(server -> find(server, "ender_dragon").setHealth(150));
+			for (int i = 0; i < 24; i++) {
+				ctx.waitTicks(20);
+				ctx.takeScreenshot(String.format("battle_dragon%d_%02d", half, i));
+				System.out.println("[battle] dragon" + half + " " + i * 20 + " " + state(sp, "ender_dragon"));
+			}
+		}
+		sv.runCommand("attribute @a[limit=1] minecraft:knockback_resistance base set 0");
+	}
+
+	/** 本物のエンドで、倒す→メガシンカ→島に降りる→もう一度倒すと本当に終わる、を確かめる。 */
+	private static void theEnd(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		var sv = sp.getServer();
+		sv.runCommand("tp @e[type=!player] 0 -300 0");
+		sv.runCommand("kill @e[type=!player]");
+		sv.runCommand("execute in minecraft:the_end run tp @a 30 75 0 90 0");
+		sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
+		sv.runCommand("effect give @a minecraft:slow_falling infinite 0 true");
+		String hit = "damage @e[type=minecraft:ender_dragon,limit=1] 2000 minecraft:player_attack by @a[limit=1]";
+		for (int i = 0; i < 40 && state(sp, "ender_dragon").equals("いない"); i++) ctx.waitTicks(20);
+		System.out.println("[end] 出現 " + state(sp, "ender_dragon"));
+		ctx.waitTicks(60);
+		sv.runCommand(hit);
+		for (int i = 0; i < 12; i++) {
+			ctx.waitTicks(20);
+			System.out.println("[end] 進化後 " + i * 20 + " " + state(sp, "ender_dragon"));
+			ctx.takeScreenshot(String.format("end_%02d", i));
+		}
+		for (int i = 0; i < 6; i++) {
+			sv.runCommand(hit);
+			ctx.waitTicks(15);
+		}
+		System.out.println("[end] 二度目 " + state(sp, "ender_dragon"));
+		ctx.waitTicks(60);
+		ctx.takeScreenshot("end_death");
+		ctx.waitTicks(180);
+		boolean done = sv.computeOnServer(server -> server.getLevel(net.minecraft.world.level.Level.END).getDragonFight().hasPreviouslyKilledDragon());
+		System.out.println("[end] 決着 " + state(sp, "ender_dragon") + " 討伐済み=" + done);
 	}
 
 	/** 倒す→死なずにメガシンカ→体力が増える→もう一度倒すと死ぬ、の流れを確かめる。 */
@@ -141,7 +269,6 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s}", s.id, Y + s.up, nbt));
 		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
 		if (mega) sv.runCommand("mega @e[type=minecraft:" + s.id + ",y=" + (Y - 5) + ",dy=60,x=-30,dx=60,z=-30,dz=60] true");
-		if (ground) sv.runOnServer(server -> ((AttachmentTarget) find(server, s.id)).setAttached(MegaMod.GROUND, true));
 		double a = Math.toRadians(yaw), b = Math.toRadians(pitch), ty = Y + s.up + s.eye;
 		// tp は足の位置なので、目の高さ 1.62 を引く。向きは目からの角度で指定する
 		double cx = Math.sin(a) * Math.cos(b) * s.dist, cz = Math.cos(a) * Math.cos(b) * s.dist, cy = ty + Math.sin(b) * s.dist;

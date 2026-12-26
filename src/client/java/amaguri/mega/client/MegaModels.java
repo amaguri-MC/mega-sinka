@@ -25,8 +25,8 @@ public final class MegaModels {
 	private static final List<MegaModel> ALL = new ArrayList<>();
 	/** 描くmobのメガシンカの進み具合（0=元の姿、1=メガ形態）。 */
 	public static final RenderStateDataKey<Float> AMOUNT = RenderStateDataKey.create(() -> "mega3c:amount");
-	/** ドラゴンが地上で立つ姿か。 */
-	public static final RenderStateDataKey<Boolean> GROUND = RenderStateDataKey.create(() -> "mega3c:ground");
+	/** 技・歩き・首の向きなど、描く瞬間の動き。 */
+	public static final RenderStateDataKey<MegaPose> POSE = RenderStateDataKey.create(() -> "mega3c:pose");
 
 	private MegaModels() {}
 
@@ -43,7 +43,7 @@ public final class MegaModels {
 		} catch (IOException e) {
 			throw new IllegalStateException("メガ進化データを読めない", e);
 		}
-		LOG.info("メガ進化 {} 体を読み込んだ", ALL.size());
+		LOG.info("飾りのデータ {} 個を読み込んだ", ALL.size());
 	}
 
 	public static List<MegaModel> all() {
@@ -105,6 +105,15 @@ public final class MegaModels {
 
 	public static float amount(Object state) {
 		return state instanceof FabricRenderState s ? s.getDataOrDefault(AMOUNT, 0f) : 0f;
+	}
+
+	public static MegaPose pose(Object state) {
+		return state instanceof FabricRenderState s ? s.getDataOrDefault(POSE, MegaPose.NONE) : MegaPose.NONE;
+	}
+
+	public static MegaModel byId(String id) {
+		for (MegaModel m : ALL) if (m.id.equals(id)) return m;
+		throw new IllegalStateException("メガ進化データがない: " + id);
 	}
 
 	/** 名前で部位を探し、root からその部位までの並びを返す。"root" は root 自身。無ければ null。 */
