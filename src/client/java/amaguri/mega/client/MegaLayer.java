@@ -6,7 +6,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.CatRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HorseRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
@@ -31,15 +33,23 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 			int light, S state, int overlay) {
 		float grow = MegaModels.amount(state);
 		if (grow <= 0) return;
-		boolean sheared = state instanceof SheepRenderState s && s.isSheared;
-		// 刈ったヒツジは毛の飾りも消える（竜の殻と同じ仕組み）
+		boolean sheared = state instanceof SheepRenderState s && s.isSheared || state instanceof HorseRenderState h && !h.saddle.isEmpty();
+		// 刈ったヒツジは毛の飾りが、鞍を付けたウマは背中の炎が消える（竜の殻と同じ仕組み）
 		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
-		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p) : -1;
+		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p)
+			: state instanceof CatRenderState c ? catFur(c) : -1;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
 			// 描画は後でまとめて行われ、モデルは同じ種類のmobで使い回されるので、描く直前に姿勢を決め直す
 			model.setupAnim(state);
 			mega.render(model.root(), p, out, state.ageInTicks, light, overlay, grow, act, tint);
 		});
+	}
+
+	/** ネコの毛色。模様の種類ごとに、尾とえり毛の色を合わせる。 */
+	private static int catFur(CatRenderState s) {
+		String path = s.texture == null ? "" : s.texture.getPath();
+		return path.contains("black") ? 0xFF34303C : path.contains("shorthair") ? 0xFF9AA0A6 : path.contains("red") ? 0xFFEFA046 : path.contains("siamese") ? 0xFFE6DAC4
+			: path.contains("tabby") ? 0xFFA08462 : path.contains("jellie") ? 0xFFB4B4B0 : path.contains("persian") ? 0xFFF2D9B4 : path.contains("calico") ? 0xFFEDE6DC : 0xFFF4F2F0;
 	}
 
 	/** ブタは住む場所で肌の色が違うので、尻尾と鼻をそれに合わせる。 */

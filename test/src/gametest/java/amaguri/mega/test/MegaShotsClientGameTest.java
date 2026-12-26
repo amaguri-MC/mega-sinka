@@ -31,9 +31,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("enderman", 1.9, 7.4, 0), new Shot("witch", 1.5, 7, 0), new Shot("cow", 1.2, 6.6, 0), new Shot("chicken", .95, 4.8, 0),
 		new Shot("wolf", .85, 4.8, 0), new Shot("bee", .9, 6, .8), new Shot("iron_golem", 1.8, 7.8, 0), new Shot("ender_dragon", 2, 21, 4),
 		new Shot("pig", .9, 5.6, 0), new Shot("sheep", 1.1, 6, 0), new Shot("blaze", 1.2, 6, .2), new Shot("ghast", 1.2, 22, 5), new Shot("phantom", .4, 6, 2),
-		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1)};
+		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1),
+		new Shot("wither", 1.9, 12, .6), new Shot("elder_guardian", 1, 13, 2), new Shot("ravager", 1.3, 10, 0), new Shot("piglin", 1.4, 5.8, 0),
+		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .55, 3.8, 0), new Shot("slime", .9, 6, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("wither", "elder_guardian", "ravager", "piglin", "hoglin", "horse", "cat", "slime");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -69,9 +71,17 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 				pose(ctx, sp, s, "3_yoko", 88, 6);
 				pose(ctx, sp, s, "4_shomen", 0, 6);
 			}
-			for (String v : new String[] {"cold", "warm"}) {
+			for (String v : new String[] {"cold", "warm"}) if (!skip(shot("pig"))) {
 				nbt = ",variant:\"minecraft:" + v + "\"";
-				pose(ctx, sp, SHOTS[12], "5_" + v, 35, 12);
+				pose(ctx, sp, shot("pig"), "5_" + v, 35, 12);
+			}
+			for (String v : new String[] {"black", "red", "siamese", "tabby", "white"}) if (!skip(shot("cat"))) {
+				nbt = ",variant:\"minecraft:" + v + "\"";
+				pose(ctx, sp, shot("cat"), "5_" + v, 35, 12);
+			}
+			if (!skip(shot("horse"))) {
+				nbt = ",Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1},body:{id:\"minecraft:diamond_horse_armor\",count:1}}";
+				pose(ctx, sp, shot("horse"), "5_kura", 35, 12);
 			}
 			nbt = "";
 			if (!WORK.isEmpty()) return;
@@ -297,9 +307,20 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(30);
 		boolean gone = sv.computeOnServer(server -> {
 			LivingEntity e = find(server, s.id);
-			return e == null || !e.isAlive() || e instanceof EnderDragon d && d.getHealth() <= 1;
+			return e == null || !e.isAlive() || s.id.equals("slime") && !MegaMod.isMega(e) || e instanceof EnderDragon d && d.getHealth() <= 1;
 		});
 		System.out.println("[flow] " + s.id + " 二度目 " + (gone ? "OK" : "倒れない"));
+		if (s.id.equals("slime")) {
+			String kids = sv.computeOnServer(server -> {
+				int n = 0, m = 0;
+				for (Entity e : server.overworld().getAllEntities()) if (EntityType.getKey(e.getType()).getPath().equals("slime")) {
+					n++;
+					if (MegaMod.isMega(e)) m++;
+				}
+				return n + " 匹、うちメガ " + m;
+			});
+			System.out.println("[flow] slime 分裂後 " + kids);
+		}
 		if (!gone) throw new AssertionError(s.id + ": 二度目に倒れない");
 	}
 
@@ -311,12 +332,27 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		return null;
 	}
 
+	/** 撮影と流れテストが毎回同じになるように決めておく中身。 */
+	private static String extra(String id) {
+		return switch (id) {
+			case "piglin", "hoglin" -> ",IsImmuneToZombification:1b";
+			case "slime" -> ",Size:3";
+			case "horse" -> ",Variant:3";
+			default -> "";
+		};
+	}
+
+	private static Shot shot(String id) {
+		for (Shot s : SHOTS) if (s.id.equals(id)) return s;
+		throw new IllegalArgumentException(id);
+	}
+
 	private static void pose(ClientGameTestContext ctx, TestSingleplayerContext sp, Shot s, String name, double yaw, double pitch) {
 		var sv = sp.getServer();
 		sv.runCommand("tp @e[type=!player] 0 -300 0");
 		sv.runCommand("kill @e[type=!player]");
 		ctx.waitTicks(4);
-		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s}", s.id, Y + s.up, nbt));
+		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s%s}", s.id, Y + s.up, extra(s.id), nbt));
 		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
 		if (mega) sv.runCommand("mega @e[type=minecraft:" + s.id + ",y=" + (Y - 5) + ",dy=60,x=-30,dx=60,z=-30,dz=60] true");
 		double a = Math.toRadians(yaw), b = Math.toRadians(pitch), ty = Y + s.up + s.eye;

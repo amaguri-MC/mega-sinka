@@ -19,4 +19,12 @@ phantom
 wither_skeleton
 warden
 guardian
+wither
+elder_guardian
+ravager
+piglin
+hoglin
+horse
+cat
+slime
 ender_dragon
