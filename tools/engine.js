@@ -56,7 +56,7 @@ const Mat = {
   fluff(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => { const tip = v === 0 ? 1 : v === h - 1 ? -1.5 : 0; return [...pick(r, 3.7 + tip + (hash2(u, 3, s) - .5) * 2.2 - (f === 'd' || f === 'b' ? 1 : 0)), .2]; }; },
   gold(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => [...pick(r, (f === 't' ? 3.9 : v === 0 && h > 1 ? 3.7 : 3) - (f === 'r' || f === 'l' ? .9 : f === 'd' ? 1.6 : 0) - (u === w - 1 && w > 1 ? .9 : 0)), .2]; },
   /* なめらかな殻：継ぎ目も鋲もなく、上から下へ色が沈む */
-  shell(c, c2) { const r = ramp(c), q = ramp(c2); return (u, v, w, h, f, R, s) => { const k = h > 1 ? v / (h - 1) : .4, x = w > 1 ? Math.abs(u / (w - 1) - .42) : 0; let i = 4.9 - 2.2 * k - x * 1.5 + (vnoise(u / 6, v / 6, s) - .5) * .5; if (f === 't') i = 4.9 - x; if (f === 'd') i = 2.2; const low = h > 4 && v > h * .74 + Math.sin(u * .9 + s) * 1.1; return [...pick(low ? q : r, low ? i + 1 : i), 0]; }; },
+  shell(c, c2) { const r = ramp(c), q = ramp(c2); return (u, v, w, h, f, R, s) => { const k = h > 1 ? v / (h - 1) : .4, x = w > 1 ? Math.abs(u / (w - 1) - .42) : 0; let i = 3.9 - 1.7 * k - x * 1.5 + (vnoise(u / 6, v / 6, s) - .5) * .5; if (f === 't') i = 3.8 - x; if (f === 'd') i = 2.2; const low = h > 4 && v > h * .74 + Math.sin(u * .9 + s) * 1.1; return [...pick(low ? q : r, low ? i + 1 : i), 0]; }; },
   /* ガラス玉：上が明るく、下へ深い色。e=.2（影なし） */
   glass(c) { const a = hex(c); return (u, v, w, h, f) => { let k = f === 't' ? .5 : f === 'd' ? -.45 : .42 - .95 * v / Math.max(h - 1, 1); k = Math.round(k * 6) / 6; return [...a.map((x, i) => Math.round(k > 0 ? x + ([255, 214, 96][i] - x) * k * 1.3 : x * (1 + k))), .2]; }; },
   /* 宝玉：斜めの面で輝く */
