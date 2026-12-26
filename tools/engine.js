@@ -55,6 +55,8 @@ const Mat = {
   /* 向きによる影を付けない素材（発光0.2 = bake.js が「影なし」の印にする） */
   fluff(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => { const tip = v === 0 ? 1 : v === h - 1 ? -1.5 : 0; return [...pick(r, 3.7 + tip + (hash2(u, 3, s) - .5) * 2.2 - (f === 'd' || f === 'b' ? 1 : 0)), .2]; }; },
   gold(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => [...pick(r, (f === 't' ? 3.9 : v === 0 && h > 1 ? 3.7 : 3) - (f === 'r' || f === 'l' ? .9 : f === 'd' ? 1.6 : 0) - (u === w - 1 && w > 1 ? .9 : 0)), .2]; },
+  /* 無地：継ぎ目を見せたくない細かい節に使う */
+  plain(c) { const a = hex(c); return () => [...a, 0]; },
   /* なめらかな肌：むらを抑え、縁だけ少し暗い */
   soft(c) { const a = hex(c); return (u, v, w, h, f, R, s) => { const k = Math.round(((vnoise(u / 3, v / 3, s) - .5) * .16 - v / Math.max(h, 1) * .07 - (edge(u, v, w, h) && w > 3 && h > 3 ? .07 : 0)) * 24) / 24; return [...a.map(x => Math.round(clamp(x * (1 + k), 0, 255))), 0]; }; },
   /* なめらかな殻：継ぎ目も鋲もなく、上から下へ色が沈む */
