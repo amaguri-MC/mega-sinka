@@ -16,10 +16,10 @@ public final class CreeperCannon {
 	private int wait = 20;
 
 	public void tick(ServerLevel level, Creeper c) {
+		if (wait > 0) wait--;
 		int id = Moves.id(c);
 		LivingEntity to = c.getTarget();
 		if (id != Moves.SHOOT) {
-			if (wait > 0) wait--;
 			if (wait > 0 || c.isNoAi() || to == null || c.getSwellDir() > 0 || c.isIgnited()) return;
 			double d = c.distanceTo(to);
 			if (d < NEAR || d > FAR || !c.getSensing().hasLineOfSight(to)) return;
@@ -45,7 +45,7 @@ public final class CreeperCannon {
 	}
 
 	public void begin(ServerLevel level, Creeper c) {
-		wait = EVERY - 1;
+		wait = EVERY;
 		Moves.start(c, Moves.SHOOT, level.getGameTime(), 0);
 		level.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), SoundSource.HOSTILE, 1.4f, .6f);
 	}

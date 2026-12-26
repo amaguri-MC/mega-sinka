@@ -48,7 +48,9 @@ public final class GroundDragonAi {
 	private boolean moving;
 	private Vec3 landing;
 	private double fall;
-	private boolean landed;
+	private boolean landed, leaping;
+	private Vec3 lastPlace;
+	private int trying;
 	private int walked;
 
 	public GroundDragonAi(EnderDragon d) {
@@ -118,40 +120,65 @@ public final class GroundDragonAi {
 		return r.getType() == HitResult.Type.MISS ? Double.NaN : r.getLocation().y;
 	}
 
-	/** 空中なら地面へ降りる。地面に立っていれば true。 */
+	/** 空中なら着地点へ降りる。地面に立っていれば true。 */
 	private boolean gravity(ServerLevel level) {
-		double g = floor(level, d.getX(), d.getY(), d.getZ()), y = d.getY();
-		if (!Double.isNaN(g) && y - g < .05) {
-			if (g > y) d.setPos(d.getX(), Math.min(g, y + .5), d.getZ());
-			if (!landed) touchDown(level);
-			fall = 0;
-			return true;
-		}
-		if (landed && !Double.isNaN(g) && y - g < 1.6) {
-			d.setPos(d.getX(), Math.max(g, y - .4), d.getZ());
-			return true;
-		}
-		landed = false;
-		if (landing == null) landing = landingSpot(level);
-		if (landing != null) {
-			double dx = landing.x - d.getX(), dz = landing.z - d.getZ(), l = Math.sqrt(dx * dx + dz * dz), s = Math.min(l, .8);
-			if (l > .01) {
-				turn(dx, dz, 6);
-				d.setPos(d.getX() + dx / l * s, d.getY(), d.getZ() + dz / l * s);
+		double y = d.getY(), g = floor(level, d.getX(), y, d.getZ());
+		if (landed) {
+			if (!Double.isNaN(g) && Math.abs(y - g) < 3.1) {
+				if (g != y) d.setPos(d.getX(), g > y ? Math.min(g, y + .5) : Math.max(g, y - .4), d.getZ());
+				return true;
 			}
-			// 着地点の近くまで来てから落ちる
-			if (l < 4 || !Double.isNaN(g) && l < 12) fall = Math.min(1.4, fall + .06);
-			else if (y < landing.y + 6) d.setPos(d.getX(), y + .3, d.getZ());
+			landed = false; // 足場が無くなった
+			landing = null;
 		}
+		if (landing == null) landing = landingSpot(level);
+		if (landing == null) return false;
+		double dx = landing.x - d.getX(), dz = landing.z - d.getZ(), l = Math.sqrt(dx * dx + dz * dz), s = Math.min(l, .8);
+		// 読み込み直した時など、もう着地点と同じ高さの近くに立っているなら、そのまま続ける
+		if (fall == 0 && !leaping && l < 20 && !Double.isNaN(g) && Math.abs(y - g) < .1 && Math.abs(g - landing.y) < 8 && !onAltar()) {
+			landed = true;
+			landing = null;
+			return true;
+		}
+		// 着地点までの途中にある柱や塔は、地面とみなさずに越えていく
+		if (l > .01) {
+			turn(dx, dz, 6);
+			d.setPos(d.getX() + dx / l * s, d.getY(), d.getZ() + dz / l * s);
+		}
+		if (l < 5) fall = Math.min(1.4, fall + .06);
+		else if (y < landing.y + 7) d.setPos(d.getX(), y + .45, d.getZ());
 		y = d.getY() - fall;
-		g = floor(level, d.getX(), d.getY(), d.getZ());
-		if (!Double.isNaN(g) && y < g) y = g;
-		d.setPos(d.getX(), y, d.getZ());
+		if (y <= landing.y && l < 1) {
+			d.setPos(d.getX(), landing.y, d.getZ());
+			touchDown(level);
+			return true;
+		}
+		d.setPos(d.getX(), Math.max(y, landing.y), d.getZ());
 		return false;
+	}
+
+	private boolean onAltar() {
+		if (d.getDragonFight() == null) return false;
+		BlockPos o = d.getFightOrigin();
+		return sq(d.getX() - o.getX()) + sq(d.getZ() - o.getZ()) < 81;
+	}
+
+	/** 穴や壁で進めない時は、相手のそばへひと跳びする。 */
+	private void leap(ServerLevel level, Player p) {
+		double dx = d.getX() - p.getX(), dz = d.getZ() - p.getZ(), l = Math.max(.1, Math.sqrt(dx * dx + dz * dz));
+		double x = p.getX() + dx / l * 5, z = p.getZ() + dz / l * 5, g = floor(level, x, p.getY(), z);
+		if (Double.isNaN(g) || Math.abs(g - p.getY()) > 12) return;
+		landing = new Vec3(x, g, z);
+		landed = false;
+		leaping = true;
+		fall = 0;
+		sound(SoundEvents.ENDER_DRAGON_FLAP, 5, .7f);
 	}
 
 	private void touchDown(ServerLevel level) {
 		boolean dropped = fall > .3;
+		leaping = false;
+		fall = 0;
 		landed = true;
 		landing = null;
 		if (!dropped) return;
@@ -163,7 +190,7 @@ public final class GroundDragonAi {
 
 	/** 降りる場所。エンドでは、島の中央の祭壇と外周の柱を避けた輪の中にする。 */
 	private Vec3 landingSpot(ServerLevel level) {
-		double x = d.getX(), z = d.getZ();
+		double x = d.getX(), z = d.getZ(), top = d.getY();
 		if (d.getDragonFight() != null) {
 			BlockPos o = d.getFightOrigin();
 			double dx = x - o.getX(), dz = z - o.getZ(), l = Math.sqrt(dx * dx + dz * dz);
@@ -174,8 +201,9 @@ public final class GroundDragonAi {
 			double r = Mth.clamp(l, 14, 28);
 			x = o.getX() + dx / l * r;
 			z = o.getZ() + dz / l * r;
+			top = Math.max(top, level.getMinY() + 90);
 		}
-		double g = floor(level, x, Math.max(d.getY(), level.getMinY() + 90), z);
+		double g = floor(level, x, top, z);
 		if (Double.isNaN(g)) {
 			Player p = target(level);
 			if (p == null) return null;
@@ -233,19 +261,34 @@ public final class GroundDragonAi {
 		double dist = Math.sqrt(sq(p.getX() - d.getX()) + sq(p.getZ() - d.getZ()));
 		float off = face(p, shed ? 7 : 5);
 		if (dist > 5 && Math.abs(off) < 70) walk(level, Mth.clamp(off, -20, 20), shed ? .32 : .22);
+		// 追いかけているのに同じ所から動けていなければ、跳び越える
+		if (dist > 9) {
+			if (trying++ == 0) lastPlace = d.position();
+			else if (trying > 40) {
+				boolean stuck = lastPlace.distanceTo(d.position()) < 3;
+				trying = 0;
+				if (stuck) {
+					leap(level, p);
+					return;
+				}
+			}
+		} else trying = 0;
 		if (--cool > 0) return;
-		boolean high = p.getY() - d.getY() > 7;
+		double up = p.getY() - d.getY();
+		boolean high = up > 5.5;
 		int id = Moves.NONE;
 		for (int i = 0; i < 6 && (id == Moves.NONE || id == last && repeat > 0); i++) {
 			int r = d.getRandom().nextInt(100);
 			if (high) id = Moves.ORBS;
+			// 少し高い足場には、尾も衝撃波も届かないので爪で払う
+			else if (up > 2 && dist < 8.5) id = d.getRandom().nextBoolean() ? Moves.CLAW : Moves.ORBS;
 			else if (dist < 8.5) id = Math.abs(off) > 90 ? Moves.TAIL : r < 50 ? Moves.CLAW : r < 75 ? Moves.TAIL : Moves.STOMP;
 			else if (dist < 20) id = r < 45 ? Moves.CHARGE : r < 70 ? Moves.STOMP : r < 88 ? Moves.ORBS : Moves.BEAM;
 			else id = r < 55 || dist > 44 ? Moves.ORBS : Moves.BEAM;
 		}
 		// 真横や後ろを向いたまま撃たない
 		if (id != Moves.TAIL && id != Moves.STOMP && Math.abs(off) > 40) return;
-		if (id == Moves.STOMP && dist > 15) id = Moves.CHARGE;
+		if (id == Moves.STOMP && (dist > 15 || up > 2)) id = Moves.CHARGE;
 		begin(id);
 	}
 

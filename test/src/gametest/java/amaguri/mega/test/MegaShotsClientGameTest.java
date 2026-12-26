@@ -83,6 +83,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			for (Shot s : SHOTS) flow(ctx, sp, s);
 			combat(ctx, sp);
 			battle(ctx, sp);
+			trap(ctx, sp);
 			theEnd(ctx, sp);
 		}
 	}
@@ -182,6 +183,30 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand("attribute @a[limit=1] minecraft:knockback_resistance base set 0");
 	}
 
+	/** 高い壁で囲んでも、跳び越えて出てくる。クリーパーの玉の間隔も測る。 */
+	private static void trap(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		var sv = sp.getServer();
+		stage(ctx, sp, "ender_dragon", "", 0, Y, 20);
+		sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
+		sv.runCommand(String.format("fill -4 %d -4 4 %d 4 minecraft:obsidian outline", Y, Y + 5));
+		sv.runCommand(String.format("fill -3 %d -3 3 %d 3 minecraft:air", Y, Y + 6));
+		for (int i = 0; i < 12; i++) {
+			ctx.waitTicks(20);
+			if (i % 2 == 1) ctx.takeScreenshot(String.format("trap_%02d", i));
+			System.out.println("[battle] 壁 " + i * 20 + " " + state(sp, "ender_dragon"));
+		}
+		sv.runCommand(String.format("fill -4 %d -4 4 %d 4 minecraft:air", Y, Y + 6));
+		stage(ctx, sp, "creeper", ",attributes:[{id:\"minecraft:movement_speed\",base:0}]", 0, Y, 15);
+		sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
+		String last = "";
+		for (int i = 0; i < 260; i++) {
+			ctx.waitTicks(1);
+			String now = state(sp, "creeper").contains("shoot") ? "shoot" : "none";
+			if (now.equals("shoot") && !last.equals("shoot")) System.out.println("[battle] 玉の溜め開始 " + sv.computeOnServer(server -> server.overworld().getGameTime()));
+			last = now;
+		}
+	}
+
 	/** 本物のエンドで、倒す→メガシンカ→島に降りる→もう一度倒すと本当に終わる、を確かめる。 */
 	private static void theEnd(ClientGameTestContext ctx, TestSingleplayerContext sp) {
 		var sv = sp.getServer();
@@ -194,6 +219,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		for (int i = 0; i < 40 && state(sp, "ender_dragon").equals("いない"); i++) ctx.waitTicks(20);
 		System.out.println("[end] 出現 " + state(sp, "ender_dragon"));
 		ctx.waitTicks(60);
+		// 柱(42,0)の向こう側の低い所で倒し、柱に引っかからずに島へ降りるかを見る
+		sv.runCommand("tp @e[type=minecraft:ender_dragon] 62 78 0");
 		sv.runCommand(hit);
 		for (int i = 0; i < 12; i++) {
 			ctx.waitTicks(20);
