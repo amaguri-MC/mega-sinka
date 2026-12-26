@@ -188,7 +188,7 @@ def({ id: 'pig', entities: ['pig'], models: ['pig', 'cold_pig', 'warm_pig'], roo
     /* 巻き尾：付け根から輪が広がり、上へ向かって細くなるらせん。軸(+Y)ごと伸び縮みする */
     at('root');
     /* 脇腹の渦巻き */
-    both(q => { const M = 26; for (let i = 0; i < M; i++) { const f = k => { const a = k / M * Math.PI * 4.4, R = .3 + k / M * 3.1; return [Math.cos(a) * R, Math.sin(a) * R]; }, A = f(i), B = f(i + 1), l = Math.hypot(B[0] - A[0], B[1] - A[1]), n = 'sp' + q + i; m.bone(n, 'root', q * 7.75, -14.8 + A[1], -.2 + A[0], Math.atan2(B[0] - A[0], B[1] - A[1]) / D2R, 0, 0); m.box(n, -.35 + q * .1, -.15, -.42, .7, l + .3, .84, sw); } });
+    both(q => { const M = 26; for (let i = 0; i < M; i++) { const f = k => { const a = k / M * Math.PI * 4.4, R = .3 + k / M * 3.1; return [Math.cos(a) * R, Math.sin(a) * R]; }, A = f(i), B = f(i + 1), l = Math.hypot(B[0] - A[0], B[1] - A[1]), n = 'sp' + q + i; m.bone(n, 'root', q * 7.75, -14.8 + A[1], -.2 + A[0], Math.atan2(B[0] - A[0], B[1] - A[1]) / D2R, 0, 0); m.box(n, q > 0 ? -.4 : -1, -.15, -.42, 1.4, l + .3, .84, sw); } });
     m.bone('tb', 'root', 0, -13.2, -8.4, -36); m.by.tb.an = [sway('sy', .13, 3.4), sway('rx', 5, 1.7), sway('rz', 5, 1.3)];
     const N = 46, T = 2.7, P = i => { const k = i / N, a = k * T * Math.PI * 2 + Math.PI / 2, R = 7.6 * Math.min(1, k * 4.5) * (1 - Math.max(0, k - .55) * .95); return [Math.cos(a) * R, k * 21, Math.sin(a) * R]; };
     for (let i = 0; i < N; i++) { const A = P(i), B = P(i + 1), d = B.map((v, q) => v - A[q]), l = Math.hypot(...d), k = i / N, w = i < 3 ? 3.4 + i * .5 : 5 - Math.pow(k, 1.5) * 3.4, n = 'tl' + i; m.bone(n, 'tb', ...A, Math.asin(d[2] / l) / D2R, 0, Math.atan2(-d[0], d[1]) / D2R); m.box(n, -w / 2, -.45, -w / 2, w, l + .9, w, sk(mix('#f4f4f4', '#dc5f9e', Math.max(0, k - .25) / .75))); }
