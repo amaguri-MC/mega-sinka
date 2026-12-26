@@ -418,7 +418,8 @@ public final class GroundDragonAi {
 		if (!hit.add(o.getUUID())) return;
 		DamageSource s = d.damageSources().mobAttack(d);
 		if (!o.hurtServer(level, s, (float) (damage * MegaMod.dragonDamage()))) return;
-		o.push(dir.x * push, up, dir.z * push);
+		// 攻撃そのものの吹き飛ばしと重ならないように、速さを決め直す
+		o.setDeltaMovement(dir.x * push, up, dir.z * push);
 		o.hurtMarked = true;
 	}
 

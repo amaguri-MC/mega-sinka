@@ -37,31 +37,32 @@ def({ id: 'skeleton', entities: ['skeleton'], models: ['skeleton'], root: 1.22, 
 
 /* 段をつけた球。m=地の色、g=光る帯 */
 function marble(m, b, r, mt, gl, hi) { const a = r * .6, c = r * .84; m.box(b, -r, -a, -a, r * 2, a * 2, a * 2, mt); m.box(b, -a, -r, -a, a * 2, r * 2, a * 2, mt); m.box(b, -a, -a, -r, a * 2, a * 2, r * 2, mt); m.box(b, -c, -c, -a * .98, c * 2, c * 2, a * 1.96, mt); m.box(b, -c, -a * .98, -c, c * 2, a * 1.96, c * 2, mt); m.box(b, -a * .98, -c, -c, a * 1.96, c * 2, c * 2, mt);
-  const t = r * .17; [[-1, 1], [1, 1], [0, 1.03]].forEach(([k, q]) => { const o = k * r * .42, e = r * (k ? .9 : 1.04); m.box(b, o - t, -e, -a * .9, t * 2, e * 2, a * 1.8, gl); m.box(b, o - t, -a * .9, -e * (k ? 1.13 : 1), t * 2, a * 1.8, e * 2 * (k ? 1.13 : 1), gl); }); m.box(b, -r * .62, r * .2, r * .97, r * .34, r * .34, r * .08, hi); }
+  /* 中を通るねじれた帯を、表面に浮かせて見せる */
+  const t = r * .15; [[-.36, .86, .9], [0, 1.02, 1.02], [.36, .86, .9]].forEach(([q, e, g], i) => { const o = q * r, y0 = [-.1, -.34, -.58][i] * r, hh = r * .68; m.box(b, o - r * .19, y0, -r * g - .04, r * .38, hh, r * g * 2 + .08, gl); }); m.box(b, -r * .52, r * .46, r * .8, r * .3, r * .26, r * .2, hi); }
 
 /* ===== クリーパー：腹に発射口を持つ、ずんぐりした玉撃ち。両腕で火薬玉をつかみ、背中に次の玉を背負う ===== */
 def({ id: 'creeper', entities: ['creeper'], models: ['creeper'], root: 1.22, legs: ['right_hind_leg', 6],
   parts: { head: { s: [1.32, 1.32, 1.32] }, body: { s: [1.2, 1.2, 1.2] }, right_hind_leg: { p: [-1.6, 0, 1], s: [1.6, 1, 1.5] }, left_hind_leg: { p: [1.6, 0, 1], s: [1.6, 1, 1.5] }, right_front_leg: { p: [-1.6, 0, -1.2], s: [1.6, 1, 1.5] }, left_front_leg: { p: [1.6, 0, -1.2], s: [1.6, 1, 1.5] } },
   build(m, at) {
-    const lf = Mat.fur('#3f8a34', '#a8d84a'), gl = Mat.glow('#ff9a1f'), fu = Mat.horn('#6b5a3e'), fl = Mat.flame('#ffe27a', '#ff5a1a'), cl = Mat.horn('#2b3a26'), g1 = Mat.skin('#74c45e'), g2 = Mat.skin('#469440'), g3 = Mat.skin('#a5dc7c'), dk = Mat.skin('#1d2a1c'), hot = Mat.glow('#ff7a14'), iron = Mat.skin('#33373b'), hi = Mat.glow('#fff1c4');
+    const lf = Mat.fur('#3f8a34', '#a8d84a'), gl = Mat.glow('#ff9a1f'), fu = Mat.horn('#6b5a3e'), fl = Mat.flame('#ffe27a', '#ff5a1a'), cl = Mat.horn('#2b3a26'), g1 = Mat.skin('#74c45e'), g2 = Mat.skin('#469440'), g3 = Mat.skin('#a5dc7c'), dk = Mat.skin('#1d2a1c'), hot = Mat.skin('#0f1710'), iron = Mat.glass('#ff8318'), band = Mat.glow('#fff0a8'), hi = Mat.glow('#fff1c4');
     at('head'); { const e = chain(m, 'f', 'head', [0, 7.4, .4], [-14, 0, 0], [[3.4, 2.2], [3.2, 1.8, -22, 5], [3, 1.4, -28, 9], [2.6, 1, -30, 9]], [fu], j => [sway('rz', 3.5, 1.8, j)]); m.box(e, -1, 2, -1, 2, 2, 2, gl); m.bone('fs', e, 0, 3.2, 0); m.by.fs.an = [sway('sy', .25, 11)]; m.box('fs', -2.2, 0, 0, 4.4, 6, 0, fl); m.box('fs', 0, 0, -2.2, 0, 6, 4.4, fl); }
     both(s => { for (let i = 0; i < 3; i++) chain(m, 'g' + s + i, 'head', [s * 3.8, 5.6 - i * 2.4, -2.2], [-64, s * 18, s * (-34 - i * 22)], [[4.6 - i * .6, 2], [3.6 - i * .5, 1.2, -16]], [lf], j => [sway('rx', 4, 1.6, i + j)]); });
     /* 胴：丸い樽。前に発射口の輪 */
-    at('body'); const cy = -6.2; m.box('body', -5, -11.6, -3.2, 10, 11, 5.8, g1); m.box('body', -5.8, -10.2, -2.6, 11.6, 8.4, 4.8, g1); m.box('body', -4, -10.8, -4, 8, 9.4, 7, g1);
-    m.bone('port', 'body', 0, cy, 0); both(q => { m.box('port', X(q, 3, 2.1), -3, 2.2, 2.1, 6, 3.6, g2); m.box('port', -3, q > 0 ? 3 : -5.1, 2.2, 6, 2.1, 3.6, g2); both(w => m.box('port', X(q, 2.4, 1.9), w > 0 ? 2.4 : -4.3, 2.22, 1.9, 1.9, 3.5, g2)); m.box('port', X(q, 3.1, 1.3), -2.4, 5.6, 1.3, 4.8, .8, g3); m.box('port', -2.4, q > 0 ? 3.1 : -4.4, 5.6, 4.8, 1.3, .8, g3); });
+    at('body'); const cy = -6.2; m.box('body', -5, -11.6, -3.2, 10, 11, 5.8, g2); m.box('body', -5.8, -10.2, -2.6, 11.6, 8.4, 4.8, g2); m.box('body', -4, -10.8, -4, 8, 9.4, 7, g2);
+    m.bone('port', 'body', 0, cy, 0); both(q => { m.box('port', X(q, 3, 2.1), -3, 2.2, 2.1, 6, 3.6, g3); m.box('port', -3, q > 0 ? 3 : -5.1, 2.2, 6, 2.1, 3.6, g3); both(w => m.box('port', X(q, 2.4, 1.9), w > 0 ? 2.4 : -4.3, 2.22, 1.9, 1.9, 3.5, g3)); m.box('port', X(q, 3.1, 1.3), -2.4, 5.6, 1.3, 4.8, .8, dk); m.box('port', -2.4, q > 0 ? 3.1 : -4.4, 5.6, 4.8, 1.3, .8, dk); });
     m.box('port', -3, -3, 2.4, 6, 6, .5, hot);
-    m.bone('ball', 'port', 0, 0, 5); m.by.ball.an = [{ a: 'load', amp: 1 }, { a: 'az', amp: -1.3 }]; marble(m, 'ball', 2.9, iron, hot, hi);
+    m.bone('ball', 'port', 0, 0, 5); m.by.ball.an = [{ a: 'load', amp: 1 }, { a: 'az', amp: -1.3 }]; marble(m, 'ball', 2.9, iron, band, hi);
     /* 腕：前へ回して玉を両側からつかむ */
     both(s => { m.box('body', X(s, 4.6, 3.2), cy - 1.2, -2.2, 3.2, 4.8, 4.4, g2); m.bone('ar' + s, 'body', s * 6.9, cy + 1, .4, 0, s * 10); m.by['ar' + s].an = [{ a: 'ary', amp: s * 7 }, sway('ry', 1.4, 1.5, s)]; m.box('ar' + s, -1.7, -1.8, -1.6, 3.4, 3.6, 6, g1); m.box('ar' + s, -1.3, 1.8, -.8, 2.6, .7, 4, g3);
-      m.bone('fa' + s, 'ar' + s, 0, 0, 4, 0, s * -52); m.by['fa' + s].an = [{ a: 'ary', amp: s * -20 }]; m.box('fa' + s, -1.6, -1.9, -.6, 3.2, 3.8, 4.4, g2); m.box('fa' + s, -1.9, -2.1, 3, 3.8, 4.2, 1.6, g1); for (let i = -1; i < 2; i++) m.box('fa' + s, X(s, -1.9, 1.7), i * 1.4 - .5, 4.4, 1.7, 1, 1.7, cl);
+      m.bone('fa' + s, 'ar' + s, 0, 0, 4, 0, s * -52); m.by['fa' + s].an = [{ a: 'ary', amp: s * -20 }]; m.box('fa' + s, -1.6, -1.9, -.6, 3.2, 3.8, 4.4, g1); m.box('fa' + s, -1.9, -2.1, 3, 3.8, 4.2, 1.6, g3); for (let i = -1; i < 2; i++) m.box('fa' + s, X(s, -1.9, 1.7), i * 1.4 - .5, 4.4, 1.7, 1, 1.7, cl);
       chain(m, 'lf' + s, 'ar' + s, [s * .6, 1.6, -.6], [-58, 0, s * -30], [[3.4, 1.8], [2.6, 1, -16]], [lf], j => [sway('rx', 4, 1.6, j + s)]); });
     /* 背中：次の玉を抱える葉のかご */
-    m.bone('bag', 'body', 0, -5.6, -4.4); m.box('bag', -3, -5.4, -1.2, 6, 10.4, 1.8, g2); both(s => { m.box('bag', X(s, 2.3, 1.1), -5.2, -4.4, 1.1, 2.4, 3.8, g1); m.box('bag', X(s, 2.3, 1.1), .6, -4.2, 1.1, 1.6, 3.4, g1); }); m.box('bag', -2.4, -5.9, -4.6, 4.8, 1.2, 4, g1); m.bone('n0', 'bag', 0, -2.4, -2.8); marble(m, 'n0', 2.4, iron, hot, hi); m.bone('n1', 'bag', 0, 2.7, -2.6); marble(m, 'n1', 2.3, iron, hot, hi); for (let i = -1; i < 2; i++) chain(m, 'bl' + i, 'bag', [i * 2, 4.4, -1], [-50, 0, i * -26], [[3.8, 2], [3, 1.1, -16]], [lf], j => [sway('rx', 4, 1.6, i + j)]);
+    m.bone('bag', 'body', 0, -5.6, -4.4); m.box('bag', -3, -5.4, -1.2, 6, 10.4, 1.8, g2); both(s => { m.box('bag', X(s, 2.3, 1.1), -5.2, -4.4, 1.1, 2.4, 3.8, g1); m.box('bag', X(s, 2.3, 1.1), .6, -4.2, 1.1, 1.6, 3.4, g1); }); m.box('bag', -2.4, -5.9, -4.6, 4.8, 1.2, 4, g1); m.bone('n0', 'bag', 0, -2.4, -2.8); marble(m, 'n0', 2.4, iron, band, hi); m.bone('n1', 'bag', 0, 2.7, -2.6); marble(m, 'n1', 2.3, iron, band, hi); for (let i = -1; i < 2; i++) chain(m, 'bl' + i, 'bag', [i * 2, 4.4, -1], [-50, 0, i * -26], [[3.8, 2], [3, 1.1, -16]], [lf], j => [sway('rx', 4, 1.6, i + j)]);
     ['right_hind_leg', 'left_hind_leg', 'right_front_leg', 'left_front_leg'].forEach((n, i) => { at(n); const f = i > 1 ? 1 : -1; for (let q = -1; q < 2; q++) m.box(n, q * 1.2 - .4, -6, f > 0 ? 1.8 : -3.2, .8, 1.3, 1.4, cl); });
   } });
 
 /* 飛び道具。creeper_ball=跳ねる火薬玉、dragon_orb=竜の光弾 */
-def({ id: 'creeper_ball', entities: [], models: [], root: 1, legs: null, parts: {}, build(m) { marble(m, 'root', 5, Mat.skin('#33373b'), Mat.glow('#ff7a14'), Mat.glow('#fff1c4')); } });
+def({ id: 'creeper_ball', entities: [], models: [], root: 1, legs: null, parts: {}, build(m) { marble(m, 'root', 5, Mat.glass('#ff8318'), Mat.glow('#fff0a8'), Mat.glow('#fff8e0')); } });
 def({ id: 'dragon_orb', entities: [], models: [], root: 1, legs: null, parts: {}, build(m) { const a = Mat.glow('#d23cff'), b = Mat.glow('#ffb0ff'), c = Mat.crystal('#a03cf0'); marble(m, 'root', 4.6, a, b, b); for (let i = 0; i < 6; i++) chain(m, 's' + i, 'root', [0, 0, 0], [i * 60, 0, i * 47], [[6.4, 2.6], [3, 1.2]], [c, b]); } });
 
 /* ===== クモ：腹が膨れ、前脚が大鎌になる ===== */

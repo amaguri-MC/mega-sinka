@@ -162,6 +162,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		stage(ctx, sp, "creeper", "", 0, Y, 13);
 		sv.runCommand("tp @a 0 " + Y + " 13 180 0");
 		for (int i = 0; i < 16; i++) {
+			if (i == 6) sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
 			ctx.waitTicks(10);
 			if (i < 12) ctx.takeScreenshot(String.format("battle_creeper_%02d", i));
 			System.out.println("[battle] creeper " + i * 10 + " " + state(sp, "creeper"));
