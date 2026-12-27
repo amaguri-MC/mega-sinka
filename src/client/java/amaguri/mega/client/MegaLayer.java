@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.state.HorseRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
+import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /** 元のmobの上に飾りを重ねる層。 */
@@ -37,7 +38,9 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 		// 刈ったヒツジは毛の飾りが、鞍を付けたウマは背中の炎が消える（竜の殻と同じ仕組み）
 		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
 		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p)
-			: state instanceof CatRenderState c ? catFur(c) : -1;
+			: state instanceof CatRenderState c ? catFur(c)
+			// 染めていないシュルカーは、元の殻と同じ薄紫
+			: state instanceof ShulkerRenderState k ? k.color == null ? 0xFFA77BA7 : k.color.getTextureDiffuseColor() | 0xFF000000 : -1;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
 			// 描画は後でまとめて行われ、モデルは同じ種類のmobで使い回されるので、描く直前に姿勢を決め直す
 			model.setupAnim(state);

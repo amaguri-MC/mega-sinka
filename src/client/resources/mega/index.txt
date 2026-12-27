@@ -27,4 +27,12 @@ hoglin
 horse
 cat
 slime
+villager
+snow_golem
+endermite
+silverfish
+magma_cube
+shulker
+vex
+pillager
 ender_dragon

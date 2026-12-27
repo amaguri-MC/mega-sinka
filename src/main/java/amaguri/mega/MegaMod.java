@@ -44,6 +44,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
@@ -55,7 +56,8 @@ public final class MegaMod implements ModInitializer {
 	/** 見た目ができているmob。tools/defs.js の entities と同じ。 */
 	private static final Set<String> MOBS = Set.of("zombie", "skeleton", "creeper", "spider", "enderman", "witch", "cow", "chicken",
 		"wolf", "bee", "iron_golem", "ender_dragon", "pig", "sheep", "blaze", "ghast", "phantom", "wither_skeleton", "warden", "guardian",
-		"wither", "elder_guardian", "ravager", "piglin", "hoglin", "horse", "cat", "slime");
+		"wither", "elder_guardian", "ravager", "piglin", "hoglin", "horse", "cat", "slime",
+		"villager", "snow_golem", "endermite", "silverfish", "magma_cube", "shulker", "vex", "pillager");
 	/** 演出の長さと、姿が変わる瞬間（残り時間）。20 = 1秒 */
 	public static final int EVOLVE_TICKS = 50;
 	private static final int CHANGE_AT = 18;
@@ -178,8 +180,8 @@ public final class MegaMod implements ModInitializer {
 
 	public static boolean canEvolve(LivingEntity e) {
 		Identifier id = EntityType.getKey(e.getType());
-		// 一番小さいスライムは進化しない（分裂のたびに増えて、きりがなくなるため）
-		if (e instanceof Slime s && s.getSize() <= 1) return false;
+		// 一番小さいスライムとマグマキューブは進化しない（分裂のたびに増えて、きりがなくなるため）
+		if (e instanceof Slime s && s.getSize() <= 1 || e instanceof MagmaCube c && c.getSize() <= 1) return false;
 		return e instanceof Mob && !e.isBaby() && id.getNamespace().equals("minecraft") && MOBS.contains(id.getPath());
 	}
 

@@ -33,9 +33,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("pig", .9, 5.6, 0), new Shot("sheep", 1.1, 6, 0), new Shot("blaze", 1.2, 6, .2), new Shot("ghast", 1.2, 22, 5), new Shot("phantom", .4, 6, 2),
 		new Shot("wither_skeleton", 1.6, 7, 0), new Shot("warden", 1.9, 9, 0), new Shot("guardian", .8, 6.4, 1),
 		new Shot("wither", 2.1, 15, .6), new Shot("elder_guardian", 1, 13, 2), new Shot("ravager", 1.3, 10, 0), new Shot("piglin", 1.4, 5.8, 0),
-		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .75, 4.8, 0), new Shot("slime", 1.2, 9, 0)};
+		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .75, 4.8, 0), new Shot("slime", 1.2, 9, 0),
+		new Shot("villager", 1.4, 6, 0), new Shot("snow_golem", 1.4, 7, 0), new Shot("endermite", .35, 3, 0), new Shot("silverfish", .4, 3.8, 0),
+		new Shot("magma_cube", 1.4, 9, 0), new Shot("shulker", .9, 5.4, 0), new Shot("vex", .6, 4.6, .8), new Shot("pillager", 1.4, 6, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("villager", "snow_golem", "endermite", "silverfish", "magma_cube", "shulker", "vex", "pillager");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -78,6 +80,14 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			for (String v : new String[] {"black", "red", "siamese", "tabby", "white"}) if (!skip(shot("cat"))) {
 				nbt = ",variant:\"minecraft:" + v + "\"";
 				pose(ctx, sp, shot("cat"), "5_" + v, 35, 12);
+			}
+			if (!skip(shot("shulker"))) for (int c : new int[] {4, 9}) {
+				nbt = ",Color:" + c + "b,Peek:40b";
+				pose(ctx, sp, shot("shulker"), "5_iro" + c, 35, 12);
+			}
+			if (!skip(shot("villager"))) {
+				nbt = ",VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:desert\"}";
+				pose(ctx, sp, shot("villager"), "5_shokugyo", 35, 12);
 			}
 			if (!skip(shot("horse"))) {
 				nbt = ",Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1},body:{id:\"minecraft:diamond_horse_armor\",count:1}}";
@@ -307,19 +317,19 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(30);
 		boolean gone = sv.computeOnServer(server -> {
 			LivingEntity e = find(server, s.id);
-			return e == null || !e.isAlive() || s.id.equals("slime") && !MegaMod.isMega(e) || e instanceof EnderDragon d && d.getHealth() <= 1;
+			return e == null || !e.isAlive() || (s.id.equals("slime") || s.id.equals("magma_cube")) && !MegaMod.isMega(e) || e instanceof EnderDragon d && d.getHealth() <= 1;
 		});
 		System.out.println("[flow] " + s.id + " 二度目 " + (gone ? "OK" : "倒れない"));
-		if (s.id.equals("slime")) {
+		if (s.id.equals("slime") || s.id.equals("magma_cube")) {
 			String kids = sv.computeOnServer(server -> {
 				int n = 0, m = 0;
-				for (Entity e : server.overworld().getAllEntities()) if (EntityType.getKey(e.getType()).getPath().equals("slime")) {
+				for (Entity e : server.overworld().getAllEntities()) if (EntityType.getKey(e.getType()).getPath().equals(s.id)) {
 					n++;
 					if (MegaMod.isMega(e)) m++;
 				}
 				return n + " 匹、うちメガ " + m;
 			});
-			System.out.println("[flow] slime 分裂後 " + kids);
+			System.out.println("[flow] " + s.id + " 分裂後 " + kids);
 		}
 		if (!gone) throw new AssertionError(s.id + ": 二度目に倒れない");
 	}
@@ -336,7 +346,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	private static String extra(String id) {
 		return switch (id) {
 			case "piglin", "hoglin" -> ",IsImmuneToZombification:1b";
-			case "slime" -> ",Size:3";
+			case "slime", "magma_cube" -> ",Size:3";
+			case "pillager" -> ",equipment:{mainhand:{id:\"minecraft:crossbow\",count:1}}";
 			case "horse" -> ",Variant:3";
 			default -> "";
 		};
