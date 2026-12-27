@@ -557,7 +557,7 @@ def({ id: 'magma_cube', entities: ['magma_cube'], models: ['magma_cube'], root: 
 
 /* ===== シュルカー：殻の上に、小さな殻が群れて育つ。すき間から目がのぞく ===== */
 def({ id: 'shulker', entities: ['shulker'], models: ['shulker'], root: 1.06, legs: null, lift: 0,
-  parts: { head: { s: [1.35, 1.35, 1.35] } },
+  parts: { head: { p: [0, -3.6, 0], s: [1.35, 1.35, 1.35] } },
   build(m, at, shed, only, tint) {
     const a1 = Mat.shell('#f2f2f2', '#b0b0b0'), a2 = Mat.shell('#c8c8c8', '#8a8a8a'), a3 = Mat.shell('#ffffff', '#cfcfcf'), sk = Mat.soft('#d8d79a'), ey = Mat.glow('#ffe14a'), pu = Mat.plain('#1a1020'), gl = Mat.glow('#f0a8ff'), g2 = Mat.glow('#ffffff'), dk = Mat.plain('#2a1a30'); [a1, a2, a3].forEach(x => tint.add(x));
     /* 小さな殻。R=半分の幅。ふたが息をするように開き、中から片目がのぞく */
@@ -570,7 +570,7 @@ def({ id: 'shulker', entities: ['shulker'], models: ['shulker'], root: 1.06, leg
     mini('m4', 'lid', [7.9, 9.6, -2.4], [0, 90, -78], 2.1, .7); mini('m5', 'lid', [-7.9, 8.8, 1.6], [0, -90, 78], 2.4, 2); mini('m6', 'lid', [-2, 10.4, -7.9], [-80, 180, 0], 2.2, 3.1);
     at('base'); mini('m7', 'base', [7.9, 3.6, 3.6], [0, 80, -84], 1.7, 1.9); mini('m8', 'base', [-7.9, 3.4, -3.4], [0, -100, 84], 1.8, 4.4); for (let q = 0; q < 4; q++) { m.bone('bs' + q, 'base', 0, 0, 0, 0, q * 90); m.box('bs' + q, -8.6, .02, 6.6, 17.2, 2.2, 2.4, a2); m.box('bs' + q, -6, .01, 8.4, 12, 1.3, 1.6, a1); }
     /* 殻のすき間からもれる光と、まわりを回る光の弾 */
-    m.box('base', -7.4, 7.7, -7.4, 14.8, .6, 14.8, gl);
+    both(s => { m.box('base', X(s, 6, 1.2), 7.3, -7.2, 1.2, .9, 14.4, gl); m.box('base', -6, 7.3, X(s, 6, 1.2), 12, .9, 1.2, gl); });
     at('root'); m.bone('orb', 'root', 0, -14, 0); m.by.orb.an = [spin('ry', 34)]; for (let i = 0; i < 4; i++) { const a = i * 90, n = 'bu' + i; m.bone(n, 'orb', Math.sin(a * D2R) * 14, i % 2 ? 3.4 : -2.6, Math.cos(a * D2R) * 14, 0, a); m.by[n].an = [sway('y', 1.6, 1.5, i), spin('rx', 90)]; m.box(n, -1.3, -1.3, -.3, 2.6, 2.6, .6, gl); m.box(n, -.3, -1.3, -1.3, .6, 2.6, 2.6, gl); m.box(n, -1.3, -.3, -1.3, 2.6, .6, 2.6, gl); m.box(n, -.6, -.6, -.6, 1.2, 1.2, 1.2, g2); }
     /* 中の頭：大きな目 */
     at('head'); both(s => { m.box('head', X(s, .35, 1.9), -4.1, 2.95, 1.9, 1.9, .3, ey); m.box('head', X(s, .9, .8), -3.9, 3.12, .8, 1.5, .3, pu); });
