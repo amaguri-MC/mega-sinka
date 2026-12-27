@@ -43,4 +43,12 @@ fox
 goat
 rabbit
 turtle
+squid
+dolphin
+parrot
+bat
+panda
+polar_bear
+camel
+strider
 ender_dragon

@@ -37,9 +37,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("villager", 1.4, 6, 0), new Shot("snow_golem", 1.4, 7, 0), new Shot("endermite", .35, 3, 0), new Shot("silverfish", .4, 3.8, 0),
 		new Shot("magma_cube", 1.4, 11, 0), new Shot("shulker", .9, 5.4, 0), new Shot("vex", .6, 4.6, .8), new Shot("pillager", 1.4, 6, 0),
 		new Shot("drowned", 1.4, 6.4, 0), new Shot("husk", 1.4, 6.8, 0), new Shot("stray", 1.4, 7.4, 0), new Shot("cave_spider", .7, 5.8, 0),
-		new Shot("fox", 1, 6.8, 0), new Shot("goat", 1.2, 7.4, 0), new Shot("rabbit", .7, 5, 0), new Shot("turtle", 1.1, 7.6, 0)};
+		new Shot("fox", 1, 6.8, 0), new Shot("goat", 1.2, 7.4, 0), new Shot("rabbit", .7, 5, 0), new Shot("turtle", 1.1, 7.6, 0),
+		new Shot("squid", .8, 12, 3), new Shot("dolphin", .8, 7, .6), new Shot("parrot", .9, 6, 0), new Shot("bat", .6, 7.4, 1),
+		new Shot("panda", 1.7, 9.5, 0), new Shot("polar_bear", 1.6, 10, 0), new Shot("camel", 2, 11.5, 0), new Shot("strider", 1.7, 9.5, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("squid", "dolphin", "parrot", "bat", "panda", "polar_bear", "camel", "strider");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -94,6 +96,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			if (!skip(shot("rabbit"))) for (int c : new int[] {0, 1, 2, 4}) {
 				nbt = ",RabbitType:" + c;
 				pose(ctx, sp, shot("rabbit"), "5_iro" + c, 35, 12);
+			}
+			for (String k : new String[] {"camel", "strider"}) if (!skip(shot(k))) {
+				nbt = ",equipment:{saddle:{id:\"minecraft:saddle\",count:1}}";
+				pose(ctx, sp, shot(k), "5_kura", 35, 12);
 			}
 			if (!skip(shot("villager"))) {
 				nbt = ",VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:desert\"}";

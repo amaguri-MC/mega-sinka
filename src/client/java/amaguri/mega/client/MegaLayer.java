@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.CamelRenderState;
 import net.minecraft.client.renderer.entity.state.CatRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.entity.state.RabbitRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
+import net.minecraft.client.renderer.entity.state.StriderRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.animal.fox.Fox;
 
@@ -37,8 +39,9 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 			int light, S state, int overlay) {
 		float grow = MegaModels.amount(state);
 		if (grow <= 0) return;
-		boolean sheared = state instanceof SheepRenderState s && s.isSheared || state instanceof HorseRenderState h && !h.saddle.isEmpty();
-		// 刈ったヒツジは毛の飾りが、鞍を付けたウマは背中の炎が消える（竜の殻と同じ仕組み）
+		boolean sheared = state instanceof SheepRenderState s && s.isSheared || state instanceof HorseRenderState h && !h.saddle.isEmpty()
+			|| state instanceof CamelRenderState c && !c.saddle.isEmpty() || state instanceof StriderRenderState t && !t.saddle.isEmpty();
+		// 刈ったヒツジは毛の飾りが、鞍を付けたウマは背中の炎、ラクダは高い砂丘、ストライダーは頭頂の炎が消える（竜の殻と同じ仕組み）
 		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
 		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p)
 			: state instanceof CatRenderState c ? catFur(c)

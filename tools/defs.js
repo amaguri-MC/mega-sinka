@@ -785,6 +785,159 @@ def({ id: 'turtle', entities: ['turtle'], models: ['turtle'], root: 1.35, legs: 
     at('head'); m.box('head', -2.4, .9, -2.6, 4.6, .6, 4.4, g2); m.box('head', -1.6, 1.4, -2, 3, .5, 2.8, g1); m.box('head', .4, 1.8, -.6, .5, .9, .5, l1); m.box('head', .1, 2.6, -.9, 1.1, .5, 1.1, fr); m.box('head', .4, 3, -.6, .5, .3, .5, fw); both(s => { for (let i = 0; i < 2; i++) strip(m, 'hv' + s + i, 'head', [s * 2.3, 1, -1.6 + i * 1.8], [160, s * 90, 0], [[1.5, 1.1], [1.2, .8, 8]].slice(0, 2 - i), .3, [l1, l2], j => [sway('rx', 4, 1.6, i + j)]); });
   } });
 
+/* 厚みのある板をつないだ波・羽根。[長さ, 幅x, 奥行z, 曲げx, 曲げz] */
+function plate(m, n, p, pos, rot, segs, mats, an) { let b0 = p; segs.forEach(([L, w, d, rx = 0, rz = 0], i) => { const b = n + '_' + i; m.bone(b, b0, ...(i ? [0, segs[i - 1][0] - .3, 0] : pos), ...(i ? [rx, 0, rz] : rot)); if (an) m.by[b].an = an(i); m.box(b, -w / 2, 0, -d / 2, w, L, d, mats[Math.min(i, mats.length - 1)]); b0 = b; }); return b0; }
+
+/* ===== イカ：足が何倍にも伸びてうねる、深海の大イカ ===== */
+def({ id: 'squid', entities: ['squid'], models: ['squid'], root: 1.15, legs: null, lift: 16,
+  parts: Object.fromEntries([['body', { s: [1.05, 1.12, 1.05] }], ...Array.from({ length: 8 }, (_, i) => ['tentacle' + i, { s: [1.35, .6, 1.35] }])]),
+  build(m, at) {
+    const a1 = Mat.soft('#4d6a82'), a2 = Mat.soft('#3c566e'), a3 = Mat.soft('#6b8aa0'), a4 = Mat.soft('#8fb0c0'), sk = Mat.soft('#e0c4c8'), gl = Mat.lit('#74f0ff', .9), ed = Mat.plain('#16202c'), ey = Mat.glow('#ffd84a'), pu = Mat.plain('#0a0c12');
+    /* 足：うねりながら伸び、内側に吸盤が並ぶ。二本はさらに長く、先がへらになる */
+    for (let i = 0; i < 8; i++) { const t = 'tentacle' + i, long = i === 1 || i === 5, cnt = long ? 11 : 8 + (i % 2); at(t); let p = t; for (let j = 0; j < cnt; j++) { const u = j / (cnt - 1), n = 'tn' + i + 'v' + j, L = long ? 7.6 : 6.4 - (i % 3) * .5, w = long ? (j > cnt - 4 ? [2.2, 2.6, 1.3][j - cnt + 3] : 1.35) : 2.5 * (1 - u) + .55, bend = [16, 13, 6, -9, -18, -15, 6, 20, 24, 18, 14][j] * (long ? .7 : 1) + (i % 3 - 1) * 3; m.bone(n, p, 0, j ? L - .4 : -12, 0, j ? bend : 184, 0, j ? ((i * 3 + j) % 5 - 2) * 4 : 0); m.by[n].an = [sway('rx', 3 + j * .7, 1.5, i * .8 - j * .6), sway('rz', 3 + j * .6, 1.1, i * 1.3 - j * .6)]; m.box(n, -w / 2, 0, -w / 2, w, L, w, [a2, a1, a1, a3, a3, a3, a4, a4, a4, a4, a4][j]); for (let k = 0; k < 2; k++) { const q = w * .34; m.box(n, (k ? .06 : -.06) * w - q / 2 + (k ? .2 : -.2) * w, L * (.18 + k * .44), -w / 2 - .22, q, q, .3, sk); } if (j % 2 && !long) m.box(n, -.22, L * .4, w / 2 - .06, .44, .44, .16, gl); p = n; } }
+    /* 胴：先のとがった外套と、大きなひれ */
+    at('body'); [[11.4, 1.6, 8], [9.6, 1.8, 9.5], [7.4, 2, 11.2], [5, 2.2, 13.1], [2.8, 2.2, 15.2], [1.2, 1.6, 17.3]].forEach(([w, h, y], i) => { m.box('body', -w / 2, y, -w * .4, w, h, w * .8, i % 2 ? a1 : a2); m.box('body', -w * .4, y, -w / 2, w * .8, h, w, i % 2 ? a1 : a2); });
+    both(s => { for (let r = 0; r < 5; r++) { const n = 'fi' + s + r, L = [8, 10, 10.4, 8.6, 5.6][r]; plate(m, n, 'body', [s * (4.4 - Math.max(0, r - 1) * .8), 6.4 + r * 2, -.6], [0, 0, s * (-104 + r * 14)], [[L * .4, 2.6, 1], [L * .36, 2.4, .8, 0, s * 9], [L * .3, 1.5, .5, 0, s * 9]], [a2, a3, a4], j => [sway('rx', 5 + j * 5, 1.8, r * .5 - j * .7)]); } });
+    /* 胴を走る青い光の点 */
+    [[-3.6, 5.4, 1], [-1.2, 6.8, .7], [1.6, 5.8, 1.1], [3.8, 4, .8], [-4.4, 2.2, .7], [.2, 3.4, .6], [2.4, 1.2, .7], [-2.6, -.6, .9], [4.2, -2, .6], [-4.4, -4.6, .6]].forEach(([x, y, k], i) => { for (const z of [5.98, -6.2]) m.box('body', (z > 0 ? x : -x) - k / 2, y - k / 2, z, k, k, .22, gl); });
+    /* 目：顔の左右に大きく */
+    both(s => { m.box('body', X(s, 5.6, 1), -5.6, -2.2, 1, 5, 5, ed); m.box('body', X(s, 6.1, .8), -4.9, -1.5, .8, 3.6, 3.6, ey); m.box('body', X(s, 6.5, .6), -4.4, .1, .6, 2.6, 1, pu); m.box('body', X(s, 5.4, 1.2), -.8, -2.6, 1.2, 1.2, 5.6, a2); });
+  } });
+
+/* ===== イルカ：ひれが波そのものになり、泡が散る ===== */
+def({ id: 'dolphin', entities: ['dolphin'], models: ['dolphin'], root: 1.3, legs: null, lift: 5,
+  parts: { body: { s: [1.04, 1.04, 1.04] }, back_fin: { s: [.05, .05, .05] }, left_fin: { s: [.05, .05, .05] }, right_fin: { s: [.05, .05, .05] } },
+  build(m, at) {
+    const w0 = Mat.soft('#1c5fae'), w1 = Mat.soft('#2b82d2'), w2 = Mat.soft('#4aa8ea'), w3 = Mat.soft('#86d2f6'), fo = Mat.lit('#f4fdff', .35), W = [w0, w1, w2, w3, fo];
+    /* 泡：波のふちに不ぞろいに付く */
+    const foam = (b, x, y, z, k, ph) => { for (let i = 0; i < 3; i++) { const q = k * (1 - i * .24); m.box(b, x - q / 2 + ((i * 7 + ph) % 3 - 1) * k * .5, y + i * k * .34, z - q / 2 + ((i * 5 + ph) % 3 - 1) * k * .55, q, q, q, fo); } };
+    at('body');
+    /* 背びれ：前から後ろへ巻く大波。後ろに小さな波が続く */
+    [[-3.4, 1, 9], [-8.6, .66, 6], [.4, .5, 5], [-12, .42, 4]].forEach(([z, k, d], q) => { const S = [[4.6 * k, 3 * Math.sqrt(k), d], [4.2 * k, 2.5 * Math.sqrt(k), d * .9, -14], [3.8 * k, 2 * Math.sqrt(k), d * .74, -22], [3 * k, 1.5 * Math.sqrt(k), d * .54, -30], [2 * k, 1 * Math.sqrt(k), d * .32, -34]]; plate(m, 'db' + q, 'body', [0, 6.4, z], [-14, 0, 0], S, W, j => [sway('rx', 2 + j * 1.5, 2.2, q - j * .7), sway('rz', 1.5 + j, 1.7, q - j * .7)]); for (let j = 1; j < 5; j++) foam('db' + q + '_' + j, 0, S[j][0] * .3, S[j][2] * .5, 1.15 * Math.sqrt(k), j + q); });
+    /* 胸びれ：左右へ広がって先が巻き上がる波 */
+    both(s => { [[-2.4, 1, 7, 0], [-6.6, .7, 5, .8]].forEach(([z, k, d, ph], q) => { const n = 'pf' + s + q, S = [[4.6 * k, 1.9, d], [4.6 * k, 1.8, d * 1.02, -5, s * 6], [4.4 * k, 1.6, d * .9, -7, s * 14], [3.8 * k, 1.3, d * .68, -9, s * 24], [2.8 * k, 1, d * .42, -10, s * 32]]; plate(m, n, 'body', [s * 3.4, 2.2 - q * .6, z], [0, s * 12, s * (-104 + q * 10)], S, W, j => [sway('rz', 2.5 + j * 1.6, 2, ph - j * .7), sway('rx', 1.5 + j, 1.6, ph - j * .6)]); for (let j = 1; j < 5; j++) foam(n + '_' + j, 0, S[j][0] * .35, S[j][2] * .5, 1.05 * k, j + q); });
+      /* わき腹を流れる水の筋 */
+      for (let i = 0; i < 5; i++) { const n = 'st' + s + i; m.bone(n, 'body', s * 4.05, 3.4 + Math.sin(i * 1.1) * .9, .2 - i * 2.7, Math.cos(i * 1.1) * 20); m.box(n, -.24, -.55 - (i % 2) * .2, -2.9, .5, 1.1 + (i % 2) * .4, 3, i % 2 ? w2 : w3); } });
+    /* 尾びれ：しぶきを上げて割れる波 */
+    at('tail_fin'); both(s => { const S = [[3.6, 4.4, 1.6], [3.8, 5.6, 1.5, 8], [3.6, 5.4, 1.3, 16, s * -6], [3.2, 4, 1.1, 24, s * -8], [2.4, 2.2, .9, 30, s * -8]]; plate(m, 'tf' + s, 'tail_fin', [s * .8, 0, -.6], [-94, s * -40, 0], S, W, j => [sway('rx', 3 + j * 2, 2.4, j * -.7)]); for (let j = 1; j < 5; j++) { foam('tf' + s + '_' + j, s * S[j][1] * .46, S[j][0] * .4, .3, 1.1, j); foam('tf' + s + '_' + j, -s * S[j][1] * .4, S[j][0] * .6, .3, .8, j + 1); } });
+    at('tail'); for (let i = 0; i < 3; i++) plate(m, 'tr' + i, 'tail', [0, 2.2, -2.4 - i * 3], [-34, 0, 0], [[1.9 - i * .3, 1.6, 3], [1.6 - i * .3, 1.1, 2, -24], [1, .7, 1.1, -26]], [w1, w3, fo], j => [sway('rx', 3 + j, 2.2, i - j * .6)]);
+    /* 頭：ひたいへ寄せる波と、散るしぶき */
+    at('head'); for (let i = 0; i < 3; i++) plate(m, 'hw' + i, 'head', [(i - 1) * 2, 2.8, -.6], [-52, 0, (i - 1) * -16], [[2.4, 2.2, 1.4], [2.2, 1.7, 1.1, -14], [1.5, 1, .8, -18]], [w1, w2, fo], j => [sway('rx', 3 + j, 2, i - j * .6)]);
+    at('body'); for (let i = 0; i < 16; i++) { const n = 'dr' + i, a = i * 137.5, R = 7 + (i * 5 % 7), k = .35 + (i % 4) * .16; m.bone(n, 'body', Math.sin(a * D2R) * R, 5 + (i * 7 % 11), -5 + Math.cos(a * D2R) * R, i * 30, i * 50); m.by[n].an = [sway('y', 1.4, 2.2, i * 1.7)]; m.box(n, -k / 2, -k / 2, -k / 2, k, k, k, i % 3 ? w3 : fo); }
+  } });
+
+/* ===== オウム：虹色の長い尾羽が、噴水のように広がって垂れる ===== */
+def({ id: 'parrot', entities: ['parrot'], models: ['parrot'], root: 1.75, legs: null, lift: 0,
+  parts: { head: { p: [0, -.3, 0], s: [1.2, 1.2, 1.2] }, feather: { s: [.05, .05, .05] }, tail: { s: [1, 1, 1] } },
+  build(m, at) {
+    const R = [['#d8283a', '#f4646c'], ['#ee6a1e', '#ff9c54'], ['#f2b41c', '#ffdc66'], ['#a8cc28', '#d2ea6a'], ['#34ac48', '#74d880'], ['#1fae9e', '#6ae0d2'], ['#2a86dc', '#74b8f8'], ['#4450d0', '#848ef4'], ['#8a3cc8', '#bc7cf0'], ['#c837a4', '#f07cd2'], ['#e0305c', '#ff7c98']].map(a => a.map(c => Mat.soft(c))), wh = Mat.soft('#fff6e2'), st = Mat.soft('#f6e6c0');
+    /* 一枚の羽根：軸の左右に羽枝。先に目玉もよう */
+    const plume = (n, p, pos, rot, k, cnt, c, bends, ph, amp = 1) => { let b0 = p; for (let j = 0; j < cnt; j++) { const u = j / (cnt - 1), b = n + 'v' + j, L = 2.5 * k, w = k * (.7 + Math.sin(Math.PI * Math.min(1, u * .92 + .05)) * 1.35) * (j === cnt - 1 ? .62 : 1); m.bone(b, b0, ...(j ? [0, L - .18, 0] : pos), ...(j ? [bends[j - 1] || 0, 0, ((j + ph) % 3 - 1) * 1.6] : rot)); m.by[b].an = [sway('rx', (1 + j * .5) * amp, 1.5, ph * .7 - j * .55), sway('rz', (1 + j * .6) * amp, 1.2, ph * 1.1 - j * .55)]; m.box(b, -w / 2, 0, -.13, w, L, .26, c[0]); m.box(b, -w * .24, 0, -.19, w * .48, L, .38, c[1]); m.box(b, -.09, 0, -.24, .18, L, .48, st); if (j > 1 && j < cnt - 1) both(s => { const f = b + 'b' + s; m.bone(f, b, s * w * .4, L * .1, 0, 0, 0, s * -26); m.box(f, -w * .2, 0, -.1, w * .4, L * .86, .2, c[j % 2]); }); if (j === cnt - 2) { m.box(b, -w * .4, L * .1, -.3, w * .8, L * .8, .6, c[0]); m.box(b, -w * .26, L * .24, -.36, w * .52, L * .52, .72, wh); m.box(b, -w * .14, L * .36, -.42, w * .28, L * .28, .84, c[0]); } b0 = b; } };
+    at('tail'); m.bone('up', 'tail', 0, -1.6, -.4, -58); for (let i = 0; i < 11; i++) { const o = i - 5, e = Math.abs(o); plume('pl' + i, 'up', [o * .16, 0, -.2 - (i % 2) * .3], [-34 - e * 6 - (i % 2) * 7, 0, o * -13.5], 1.06 - e * .045, 10 - (e >> 1), R[i], [-3, -7, -12, -16, -18, -18, -15, -8, 10], i); }
+    for (let i = 0; i < 6; i++) plume('pm' + i, 'up', [(i - 2.5) * .24, .3, .1], [-52 - (i % 2) * 8, 0, (i - 2.5) * -17], .62, 5, R[(i * 2 + 1) % 11], [-10, -16, -18, -10], i + 3);
+    /* 冠羽：頭から後ろへ */
+    at('head'); for (let i = 0; i < 7; i++) plume('cr' + i, 'head', [(i % 2 - .5) * .3, 2.3 + (i < 4 ? i * .14 : 0), .9 - i * .42], [-12 - i * 13, 0, (i % 2 ? -1 : 1) * (4 + i)], .56 + Math.sin(i / 6 * Math.PI) * .16, 5, R[(i * 1.6) | 0], [-9, -14, -16, -12], i, .8);
+    /* つばさ：先へ虹の羽根が重なる。元の翼は 付け根から -Y へ伸びる */
+    both(s => { const w = side(s) + '_wing'; at(w); for (let i = 0; i < 5; i++) { const n = 'wg' + s + i; m.bone(n, w, s * .52, -1.6 - i * .7, 1.1 - i * .55, 180 - (i - 2) * 5); m.box(n, -.12, 0, -.42, .24, 3.2 + i * .35, .84, R[(i * 2) % 11][0]); m.box(n, -.17, 2.2 + i * .3, -.3, .34, 1.2, .6, R[(i * 2) % 11][1]); } });
+  } });
+
+/* ===== コウモリ：体を何重にも包めるほど巨大な翼 ===== */
+def({ id: 'bat', entities: ['bat'], models: ['bat'], root: 1.45, legs: null, lift: 3,
+  parts: { head: { p: [0, -.4, 0], s: [1.3, 1.3, 1.5] }, body: { s: [1.35, 1.2, 1.7] }, left_ear: { s: [1.5, 1.7, 1.5] }, right_ear: { s: [1.5, 1.7, 1.5] }, left_wing: { s: [1, 1, 1] }, right_wing: { s: [1, 1, 1] }, left_wing_tip: { p: [7, 0, 0], s: [1, 1, 1] }, right_wing_tip: { p: [-7, 0, 0], s: [1, 1, 1] } },
+  build(m, at) {
+    const m1 = Mat.mem('#3a2a36', '#c04a62', 2), m2 = Mat.mem('#33242f', '#d8586a', 3), m3 = Mat.mem('#2e202a', '#ee7078', 2), bn = Mat.soft('#6b4c42'), b2 = Mat.soft('#54392f'), cl = Mat.horn('#e8dcc4'), f1 = Mat.soft('#5c4434'), f2 = Mat.soft('#7a5c46'), f3 = Mat.soft('#9c7c60'), ey = Mat.glow('#ff4a4a');
+    /* wf: 膜を立てるための向き直し（膜は -Z へ広がる → 下へ） */
+    both(s => { const a = side(s) + '_wing', b = a + '_tip'; at(a); m.bone('wf' + s, a, 0, 1.6, 0, -90); const f = 'wf' + s; m.box(f, X(s, 0, 7.6), -.5, -.6, 7.6, 1, 1.2, bn); m.box(f, X(s, 0, 7.6), 0, -9.4, 7.6, 0, 9.4, m1);
+      at(b); m.bone('wt' + s, b, 0, 1.6, 0, -90); const t = 'wt' + s; m.box(t, X(s, -.8, 1.6), -.7, -.8, 1.6, 1.4, 1.6, b2); chain(m, 'cw' + s, t, [s * .2, 0, .4], [70, 0, s * -10], [[1.5, .8], [1.3, .5, 26], [.9, .25, 26]], [b2, cl, cl]);
+      /* 三本の指で張った膜。先へ行くほど後ろへ折れる */
+      let p = t; [[9, 11, m2, 14, .9], [8.4, 11.4, m2, 16, .75], [7, 9.4, m3, 20, .55]].forEach(([L, d, mt, ry, th], i) => { const n = 'wm' + s + i; m.bone(n, p, i ? s * [0, 8.8, 8.2][i] : 0, 0, 0, 0, i ? s * ry : s * -8, 0); m.by[n].an = [sway('ry', s * (2 + i * 2), 2.4, i * -.6), sway('rz', s * (3 + i * 2), 2.4, i * -.6)]; m.box(n, X(s, 0, L), -th / 2, -.5, L, th, 1, i % 2 ? b2 : bn); m.box(n, X(s, 0, L), 0, -d, L, 0, d, mt); m.bone(n + 'f', n, 0, 0, 0, 0, s * (i ? 6 : 10), 0); m.box(n + 'f', -.28, -.3, -d * .88, .56, .6, d * .88, b2); chain(m, n + 'g', n + 'f', [0, 0, -d * .86], [-90, 0, 0], [[1, .5], [.8, .25]], [b2, cl]); p = n; }); chain(m, 'wc' + s, p, [s * 6.8, 0, 0], [0, 0, s * -90], [[1.6, .6], [1.4, .4, -16], [1, .2, -18]], [b2, cl]);  });
+    /* えり毛と、大きな耳の毛 */
+    at('body'); for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const a = i * 40 + r * 20, S = Math.sin(a * D2R), C = Math.cos(a * D2R); chain(m, 'rf' + r + i, 'body', [S * 1.2, -.1 - r * .7, C * .7], [C * 128, 0, S * -128], [[1.1, .9], [1, .65, C * 10, S * -10], [.7, .3]], [r ? f2 : f1, f2, f3], j => [sway('rx', 2, 1.8, i + j * -.6)]); }
+    for (let i = 0; i < 5; i++) chain(m, 'ch' + i, 'body', [(i - 2) * .5, -2.2 - (i % 2) * .5, .8], [150, 0, (i - 2) * -8], [[1.1, .8], [.9, .45, 14]], [f2, f3]);
+    at('head'); both(s => { m.box('head', X(s, .35, 1.1), 1, .98, 1.1, .7, .12, ey); chain(m, 'fg' + s, 'head', [s * .7, .3, 1], [172, 0, 0], [[.8, .34], [.5, .18]], [cl]); for (let i = 0; i < 2; i++) chain(m, 'ck' + s + i, 'head', [s * 1.8, .9 - i * .6, .2], [-20, 0, s * (-92 - i * 18)], [[.9, .7], [.7, .35, -10]], [f1, f3]); }); for (let i = 0; i < 4; i++) chain(m, 'tp' + i, 'head', [(i - 1.5) * .5, 2.9, .3 - (i % 2) * .5], [-24, 0, (i - 1.5) * -14], [[.9, .7], [.8, .4, -16]], [f1, f3]);
+  } });
+
+/* ===== パンダ：背中に竹林が茂る ===== */
+def({ id: 'panda', entities: ['panda'], models: ['panda'], root: 1.15, legs: ['right_front_leg', 9],
+  parts: { head: { p: [0, -.4, -.6], s: [1.08, 1.08, 1.08] }, body: { s: [1.06, 1, 1.04] }, right_front_leg: { p: [-.4, 0, 0], s: [1.15, 1, 1.15] }, left_front_leg: { p: [.4, 0, 0], s: [1.15, 1, 1.15] }, right_hind_leg: { s: [1.12, 1, 1.12] }, left_hind_leg: { s: [1.12, 1, 1.12] } },
+  build(m, at) {
+    const b1 = Mat.soft('#7fb63c'), b2 = Mat.soft('#659a30'), b3 = Mat.soft('#9ccc56'), nd = Mat.soft('#4d7a26'), l1 = Mat.soft('#3f8a34'), l2 = Mat.soft('#5cae40'), l3 = Mat.soft('#88cc58'), g1 = Mat.soft('#5f9e3a'), g2 = Mat.soft('#77b848'), so = Mat.soft('#6e5238'), sh = Mat.soft('#a88a54'), s2 = Mat.soft('#c8ac70');
+    /* 笹の葉：細長く、垂れる */
+    const leaf = (n, p, pos, ry, r0, k, c, ph) => { m.bone(n + 'o', p, ...pos, 0, ry); strip(m, n, n + 'o', [0, 0, .3], [r0, 0, 0], [[1.5 * k, .7 * k], [1.7 * k, 1.15 * k, 20], [1.4 * k, .7 * k, 20], [.9 * k, .3 * k, 14]], .18, [c, c, c === l1 ? l2 : l3, l3], j => [sway('rx', 2.5 + j * 1.5, 1.8, ph - j * .6)]); };
+    at('body'); m.bone('up', 'body', 0, 0, 0, -90);
+    /* 土と草の地面。背中の丸みに沿って重なる */
+    [[0, 6, 1, 8, 10, so], [-1, 6.6, 3, 6.6, 6.4, g1], [1.6, 6.7, -4.4, 6.4, 6, g2], [-2.6, 7.2, -2, 4.2, 4.6, g2], [2.4, 7.3, 4, 4, 4, g1], [0, 6.1, -8.6, 5, 3.4, g1]].forEach(([x, y, z, a, b, c]) => { m.box('up', x - a, y, z - b * .7, a * 2, .9, b * 1.4, c); m.box('up', x - a * .7, y + .02, z - b, a * 1.4, .9, b * 2, c); });
+    for (let i = 0; i < 20; i++) { const a = i * 18 + (i % 3) * 5, S = Math.sin(a * D2R), C = Math.cos(a * D2R); m.bone('gv' + i, 'up', S * 7.6, 6.4, C * 9.4, 0, a); strip(m, 'gw' + i, 'gv' + i, [0, .2, 0], [96, 0, 0], [[1.8, 1.8], [2 + (i * 5 % 4) * .7, 1.4, 40], [1.4, .7, 16]], .3, [i % 2 ? g1 : g2, i % 2 ? l1 : g1, l2], j => [sway('rx', 2 + j, 1.6, i - j * .6)]); }
+    /* 竹：高さも傾きもばらばら。節ごとに少し曲がり、上ほど葉が茂る */
+    [[-1.4, 2.6, 8, 1.7, -4, 3], [3.2, -.6, 7, 1.6, -8, -9], [-4.4, -2.4, 6, 1.5, -10, 12], [1, -5, 7, 1.6, -18, -3], [4.8, 4.2, 5, 1.3, 9, -16], [-5.2, 4.4, 5, 1.3, 11, 17], [-1.8, -8.2, 5, 1.3, -28, 8], [5.6, -5.4, 4, 1.2, -20, -21], [1.6, 6.8, 4, 1.2, 20, -4], [-6, -6.8, 3, 1.1, -26, 24]].forEach(([x, z, cnt, w, a, c], q) => { let p = 'up'; for (let i = 0; i < cnt; i++) { const n = 'bm' + q + 'v' + i, L = 3.5 - (q % 3) * .25, k = 1 - i / cnt * .4, ww = w * k; m.bone(n, p, ...(i ? [0, L - .05, 0] : [x, 6.6, z]), ...(i ? [a * .11, (q * 40) % 90 * .1, c * -.1 + ((i + q) % 3 - 1) * 1.6] : [a, 0, -c * -1])); m.by[n].an = [sway('rx', .5 + i * .15, 1.2, q - i * .3), sway('rz', .5 + i * .15, 1, q * 1.7 - i * .3)]; m.box(n, -ww / 2, 0, -ww / 2, ww, L, ww, [b2, b1, b3][(i + q) % 3]); m.bone(n + 'r', n, 0, 0, 0, 0, 45); m.box(n + 'r', -ww * .52, L - .42, -ww * .52, ww * 1.04, .34, ww * 1.04, nd); if (i >= cnt - 4 || i > 1 && (i + q) % 2) { const lv = i === cnt - 1 ? 6 : 3; for (let j = 0; j < lv; j++) leaf(n + 'l' + j, n, [0, L * (i === cnt - 1 ? .9 : .86), 0], j * (360 / lv) + q * 37 + i * 50, (i === cnt - 1 ? 34 : 58) + (j % 3) * 14, 1.25 + ((i + j + q) % 3) * .22, (i + j) % 2 ? l1 : l2, q + i + j); } p = n; } });
+    /* たけのこ */
+    [[-3.6, 7, 2.6], [6, 1.4, 2.2], [-6.4, 1, 2], [3, -8.6, 1.9]].forEach(([x, z, h], i) => { m.bone('tk' + i, 'up', x, 6.6, z, z * -2, i * 30, x * -2); [[1.7, 0], [1.3, .34], [.9, .66], [.45, .92]].forEach(([w, y], j) => m.box('tk' + i, -w / 2, y * h, -w / 2, w, h * .4, w, j === 3 ? l2 : j % 2 ? s2 : sh)); });
+    /* 首と腕にも笹 */
+    at('head'); for (let i = 0; i < 9; i++) { const a = 60 + i * 30; leaf('hn' + i, 'head', [Math.sin(a * D2R) * 5.4, -2 + (i % 2) * 1.6, -3.4 + Math.cos(a * D2R) * 1.4], a, 74 + (i % 3) * 12, 1.8, i % 2 ? l1 : l2, i); } for (let i = 0; i < 3; i++) leaf('ht' + i, 'head', [-2.4 + i * 1.1, 4.9, 1.4], -50 + i * 60, 50, 1.4, i % 2 ? l1 : l2, i); both(s => ['front', 'hind'].forEach((f, q) => { const l = side(s) + '_' + f + '_leg'; at(l); for (let i = 0; i < 4; i++) { const a = s * (30 + i * 42); leaf('lg' + s + q + i, l, [Math.sin(a * D2R) * 2.7, -1.4 - (i % 2) * 1.5, Math.cos(a * D2R) * 2.7], a, 128, 1.3, i % 2 ? l1 : l2, i + s); } }));
+  } });
+
+/* ===== ホッキョクグマ：背中が氷山になる ===== */
+def({ id: 'polar_bear', entities: ['polar_bear'], models: ['polar_bear'], root: 1.12, legs: ['right_front_leg', 10],
+  parts: { head: { p: [0, .4, -.6], s: [1.18, 1.18, 1.18] }, right_front_leg: { p: [-.5, 0, 0], s: [1.35, 1, 1.25] }, left_front_leg: { p: [.5, 0, 0], s: [1.35, 1, 1.25] }, right_hind_leg: { s: [1.15, 1, 1.1] }, left_hind_leg: { s: [1.15, 1, 1.1] } },
+  build(m, at) {
+    const i0 = Mat.soft('#4f9cc8'), i1 = Mat.soft('#78bfe0'), i2 = Mat.soft('#a4d8ee'), i3 = Mat.soft('#cdebf6'), sn = Mat.soft('#f8fcff'), s2 = Mat.soft('#e4eef4'), dp = Mat.lit('#5cc8f4', .4), cl = Mat.soft('#bfe6f6'), t = [i1, i3], u = [i0, i2], v = [i2, sn];
+    at('body'); m.bone('up', 'body', 2, 3.6, 0, -90);
+    /* 氷山：かたむいた大きな塊がくい違って重なる。下は濃い青、上は雪 */
+    const berg = (n, x, y, z, w, h, d, a, r, c, cap) => { m.bone(n, 'up', x, y, z, a, r, c); m.box(n, -w / 2, -2, -d / 2, w, h * .4 + 2, d, i0); m.box(n, -w * .46, h * .38, -d * .46, w * .92, h * .3, d * .92, i1); m.box(n, -w * .4, h * .66, -d * .4, w * .8, h * .22, d * .8, i2); m.box(n, -w * .33, h * .86, -d * .33, w * .66, h * .14, d * .66, cap ? sn : i3); if (cap) { m.box(n, -w * .42, h * .84, -d * .3, w * .6, .7, d * .72, sn); m.box(n, -w * .2, h - .02, -d * .2, w * .4, .8, d * .4, sn); m.box(n, w * .1, h * .58, d * .36, w * .3, h * .28, .6, sn); } m.box(n, -w * .1, h * .06, d / 2 - .12, w * .16, h * .3, .24, dp); };
+    berg('b0', -.4, 0, 9.4, 9, 14, 8.6, -7, 22, 6, 1); berg('b1', 3.4, 0, 15, 7, 10, 7, 9, -18, -14, 1); berg('b2', -4, 0, 15.6, 6.6, 8, 6.4, 13, 34, 13, 1); berg('b3', 2.6, 0, 4, 7, 9, 6, -16, 40, -12, 1); berg('b4', -4.2, 0, 4.4, 6, 6.6, 5.6, -18, 10, 17, 1); berg('b5', .4, 0, 20.4, 6.6, 6, 5, 22, 8, -3, 1); berg('b6', -.2, 0, .6, 6, 5, 4.6, -30, 30, 4, 0);
+    m.bone('pk', 'b0', .3, 13.4, 0, 8, 30, -9); m.box('pk', -2.4, 0, -2.2, 4.8, 3.2, 4.4, i2); m.box('pk', -1.7, 3, -1.6, 3.4, 2.6, 3.2, i3); m.box('pk', -1, 5.4, -.9, 2, 2, 1.8, sn);
+    /* すき間から突き出す氷の刃 */
+    [[-6.4, .4, 10, 6, 34, 7, 2.1], [7, .4, 10.6, 4, -36, 7.4, 2.2], [-6, 0, 18.6, 26, 34, 5.6, 1.8], [6.2, 0, 19.4, 26, -34, 5.2, 1.7], [-5.6, 0, 1.4, -28, 34, 5.4, 1.7], [6, 0, .6, -30, -32, 6, 1.8], [2, 0, 23.4, 52, -10, 4.6, 1.6], [-2.4, 0, 23, 48, 14, 5.2, 1.7], [0, 0, -1.6, -58, 4, 5, 1.7]].forEach(([x, y, z, a, c, L, w], i) => shard(m, 'sp' + i, 'up', [x, y, z], [a, 0, -c], L, w, i % 3 ? t : u));
+    /* わき腹：つららが垂れる雪のふち */
+    both(s => { for (let i = 0; i < 9; i++) { const z = -.4 + i * 2.8, x = i > 4 ? 6 : 7, h = 1.6 + (i * 5 % 4) * .7; m.box('up', X(s, x - .6, 1.2), -h - .4, z - 1.6, 1.2, h + 1, 3.2, i % 2 ? sn : s2); shard(m, 'ic' + s + i, 'up', [s * (x + .1), -h - .2, z], [180, 0, s * 5], 2 + (i * 7 % 5) * .75, 1.2 + (i % 2) * .2, i % 3 ? t : v); } });
+    /* 頭と足：氷のたてがみと爪 */
+    at('head'); for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const a = (i - 3) * 32 + r * 10; shard(m, 'mn' + r + i, 'head', [Math.sin(a * D2R) * 2.9, Math.cos(a * D2R) * 2.4, -1.6 - r * 1.4], [-50 - r * 8, 0, -a], 3 + (i % 2) * 1 + r * .8, 1.5, (i + r) % 2 ? t : v); } both(s => { for (let i = 0; i < 2; i++) shard(m, 'ck' + s + i, 'head', [s * 3.2, -1 - i * 1.5, .2 - i * .4], [-34, 0, s * (-104 - i * 14)], 2 - i * .3, 1, v); });
+    ['left_front_leg', 'right_front_leg', 'left_hind_leg', 'right_hind_leg'].forEach((l, q) => { at(l); for (let i = 0; i < 3; i++) chain(m, 'cw' + q + i, l, [(i - 1) * 1.3, -9.3, 1.8], [104, 0, (i - 1) * -8], [[1.4, .9], [1.2, .5, 24]], [i1, cl]); for (let i = 0; i < 4; i++) { const s = q % 2 ? -1 : 1, a = s * (10 + i * 46); shard(m, 'lg' + q + i, l, [Math.sin(a * D2R) * 1.8, -4 - (i % 2) * 1.6, Math.cos(a * D2R) * 1.8], [Math.cos(a * D2R) * 34, 0, Math.sin(a * D2R) * -34], 2.6 + (i % 2) * .8, 1.2, i % 2 ? t : v); } });
+  } });
+
+/* ===== ラクダ：こぶが砂丘の連なりになり、砂がわき腹へ流れ落ちる ===== */
+def({ id: 'camel', entities: ['camel'], models: ['camel'], root: 1.06, legs: ['right_front_leg', 23],
+  parts: { hump: { s: [.6, .3, .6] } },
+  build(m, at, shed) {
+    /* 高い砂丘は鞍を付けると消える。同じ色でも別の素材にするため、色を1だけ変える */
+    const c = ['#c49a56', '#d4ae6a', '#e2c080', '#eed29a', '#f8e4b8'], S = c.map(x => Mat.soft(x)), Q = ['#c49a57', '#d4ae6b', '#e2c081', '#eed29b', '#f8e4b9'].map(x => Mat.soft(x)), gr = Mat.soft('#4e8a3c'), g2 = Mat.soft('#6aa84c'), nd = Mat.soft('#e6eec8'), fl = Mat.soft('#ee5a8a'), P = ['#d4ae6a', '#eed29a'], D1 = Mat.dust('#dcb876', '#f4dca6', .3); Q.forEach(x => shed.add(x));
+    at('body');
+    /* 砂丘：風下へずれながら細くなる層。風上はなだらか、尾根は鋭い */
+    const dune = (n, x, y, z, ry, a, b, H, lay, M) => { m.bone(n, 'body', x, y, z, 0, ry); for (let i = 0; i < lay; i++) { const t0 = i / lay, k = Math.pow(1 - t0, .8), w = a * k + .5, d = b * k + .4, ox = Math.sin(t0 * 2.4) * a * .3, oz = -t0 * b * .42, h = H / lay + .04, y0 = t0 * H, mt = M[Math.min(4, Math.floor(t0 * 3.2) + (i % 3 === 1 ? 1 : 0))]; m.box(n, ox - w, y0, oz - d * .6, w * 2, h, d * 1.2, mt); m.box(n, ox - w * .62, y0, oz - d, w * 1.24, h, d * 2, mt); m.box(n, ox - w * .84, y0, oz - d * .82, w * 1.68, h, d * 1.64, mt); } };
+    dune('d1', .4, 11.8, 9.6, 8, 8, 9, 16, 15, Q); dune('d2', -1, 11.6, .6, -14, 7, 6, 7, 8, Q); dune('d3', .8, 11.6, 18, 20, 6.6, 6, 6.4, 7, S); dune('d0', 0, 11.5, 10, 0, 8, 13.4, 2, 3, S);
+    /* わき腹へ流れ落ちる砂。長さも幅もばらばら */
+    both(s => { for (let i = 0; i < 13; i++) { const z = 22 - i * 2.05, L = 4 + (i * 7 % 6) * 1.2, w = 2.3 + (i * 5 % 3) * .5; plate(m, 'fl' + s + i, 'body', [s * 7.1, 12, z], [0, 0, s * -164], [[L * .4, .9, w], [L * .36, .8, w * .8, 0, s * -9], [L * .32, .6, w * .46, 0, s * -5]], [S[2 + i % 2], S[1 + i % 3], S[i % 2]]); } });
+    /* 尾根から風に飛ぶ砂 */
+    m.bone('wd', 'd1', 2.4, 13.6, -3.4, -98); m.by.wd.an = [sway('rx', 4, 2), sway('sy', .1, 3)]; [Q].forEach(() => { for (let i = 0; i < 3; i++) { m.bone('wd' + i, 'wd', (i - 1) * 1.6, 0, 0, i * 6, i * 40 - 40); m.box('wd' + i, -2.6, 0, 0, 5.2, 9 - i * 1.6, 0, D1); } }); shed.add(D1);
+    /* サボテン。うね、とげ、花 */
+    const cactus = (n, x, y, z, k, c1) => { m.bone(n, 'body', x, y, z, 0, x * 20); const rib = (b, w, L) => { m.box(b, -w / 2, 0, -w / 2, w, L, w, gr); m.box(b, -w * .3, .05, -w * .58, w * .24, L * .96, w * 1.16, g2); m.box(b, w * .08, .05, -w * .58, w * .24, L * .96, w * 1.16, g2); m.box(b, -w * .58, .05, -w * .12, w * 1.16, L * .96, w * .24, g2); m.box(b, -w * .3, L - .05, -w * .3, w * .6, .4, w * .6, g2); for (let i = 0; i < 4; i++) m.box(b, (i % 2 ? .56 : -.66) * w, L * (.2 + i * .2), (i % 3 - 1) * w * .3, w * .1 + .1, .24, .24, nd); }; rib(n, 1.9 * k, 6.4 * k); [[1, 2.2, 2.6], [-1, 3.2, 2]].forEach(([s, y0, L], i) => { m.bone(n + 'a' + i, n, s * .8 * k, y0 * k, 0, 0, 0, s * -90); m.box(n + 'a' + i, -.6 * k, 0, -.6 * k, 1.2 * k, 1.9 * k, 1.2 * k, gr); m.bone(n + 'b' + i, n, s * 2.4 * k, y0 * k - .3, 0); rib(n + 'b' + i, 1.25 * k, L * k); }); m.box(n, -.6 * k, 6.7 * k, -.6 * k, 1.2 * k, .7 * k, 1.2 * k, fl); }; cactus('c0', -4.4, 15.4, 17.4, 1); cactus('c1', 4.6, 13.4, 1.6, .8);
+    /* 首すじの砂の波と、頭のふさ */
+    at('head'); for (let i = 0; i < 7; i++) plate(m, 'nk' + i, 'head', [0, 19.6 - i * 2.1, 7.6 - (i > 5 ? 1.4 : 0)], [-70 - (i % 2) * 8, 0, 0], [[2, 4.4 - (i % 2) * .6, 1.4], [1.8, 3.4, 1.1, -16], [1.2, 1.8, .8, -18]], [S[1 + i % 2], S[2], S[4]], j => [sway('rx', 1.2 + j, 1.5, i - j * .6)]); for (let i = 0; i < 6; i++) plate(m, 'tp' + i, 'head', [(i % 3 - 1) * 1.4, 21, 14 - (i >> 1) * 2.2], [-40 - (i >> 1) * 16, 0, (i % 3 - 1) * -20], [[1.8, 1.7, 1.2], [1.6, 1.1, .9, -16], [1, .6, .5, -18]], [S[1], S[2], S[4]], j => [sway('rx', 2 + j, 1.7, i - j * .6)]); for (let i = 0; i < 6; i++) plate(m, 'bd' + i, 'head', [(i % 2 - .5) * 2.2, -.6 + (i > 3 ? 1 : 0), 11.6 - i * 1.7], [172 - (i % 2) * 14, 0, (i % 2 - .5) * -10], [[2.4, 1.9, 1.2], [2.2, 1.3, .9, 8], [1.3, .7, .6, 8]], [S[0], S[1], S[3]], j => [sway('rx', 3 + j, 1.5, i - j * .6)]);
+    ['left_front_leg', 'right_front_leg', 'left_hind_leg', 'right_hind_leg'].forEach((l, q) => { at(l); for (let i = 0; i < 7; i++) { const a = i * 51; plate(m, 'lg' + q + i, l, [Math.sin(a * D2R) * 2.2, -17.4 - (i % 2), Math.cos(a * D2R) * 2.2], [180 - Math.cos(a * D2R) * 14, 0, Math.sin(a * D2R) * 14], [[2.2, 1.7, 1.5], [2 + (i % 3) * .3, 1.1, 1]], [S[1 + i % 2], S[3]]); } });
+  } });
+
+/* ===== ストライダー：頭の毛が、噴き上がり流れ落ちる溶岩の炎になる ===== */
+def({ id: 'strider', entities: ['strider'], models: ['strider'], root: 1.12, legs: ['right_leg', 16],
+  parts: Object.fromEntries([['right_leg', { s: [1.2, 1, 1.2] }], ['left_leg', { s: [1.2, 1, 1.2] }], ...['left', 'right'].flatMap(s => ['bottom', 'middle', 'top'].map(k => [s + '_' + k + '_bristle', { s: [.05, .05, .05] }]))]),
+  build(m, at, shed) {
+    const L = ['#5a1a16', '#b8300e', '#f0620f', '#ffa426', '#ffe07a'], A = L.map((c, i) => i ? Mat.lit(c, .55 + i * .1) : Mat.soft(c)), B = ['#5a1a17', '#b8300f', '#f06210', '#ffa427', '#ffe07b'].map((c, i) => i ? Mat.lit(c, .55 + i * .1) : Mat.soft(c)), cr = Mat.rock('#4a2422', '#ff7a1a'), c2 = Mat.rock('#38191a', '#ff5a10'); B.forEach(x => shed.add(x));
+    /* 炎の房：根元は冷えた皮、先へ赤→橙→黄 */
+    const lick = (n, p, pos, rot, len, w, bend, M, ph) => chain(m, n, p, pos, rot, [[len * .16, w], [len * .24, w * 1.16, bend], [len * .24, w * .92, bend], [len * .22, w * .6, -bend * .6], [len * .18, w * .28, -bend]], M, j => [sway('rx', 3 + j * 1.6, 3, ph - j * .8), sway('rz', 3 + j * 1.6, 2.4, ph * 1.7 - j * .8)]);
+    at('body');
+    /* 頭頂：高く噴き上がる。真ん中ほど高い。鞍を付けると消える */
+    for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 2.7 + (r % 2 ? .8 : -.4), z = 5.8 - r * 3, c = 1 - (Math.abs(x) / 9 + Math.abs(z - .5) / 14) * .7; lick('tp' + r + i, 'body', [x, 5.4, z], [-10 - r * 5 + (i % 2) * 9, 0, x * -4.6], 17 * c + (i * 5 + r * 3) % 4 * 1.2, 2.9 - (i + r) % 3 * .4, -7, B, i * 1.3 + r * .9); }
+    /* 左右：いったん立ち上がってから、溶岩が髪のように流れ落ちる */
+    both(s => { for (let i = 0; i < 7; i++) for (let r = 0; r < 2; r++) { const n = 'sd' + s + i + r, z = 6.6 - i * 2.2, len = 13 + (i * 5 + r * 7) % 5 * 1.5 - r * 3; plate(m, n, 'body', [s * 7.6, 5.2 - r * 3.6, z], [0, 0, s * (-58 - r * 24)], [[2.6, 2, 2.3], [2.8, 2.3, 2.5, 0, s * -34], [len * .26, 2, 2.2, 0, s * -36], [len * .26, 1.6, 1.8, 0, s * -20 + r * s * 8], [len * .24, 1.1, 1.3, 0, s * 6], [len * .16, .6, .7, 0, s * 8]], [A[0], A[1], A[2], A[2], A[3], A[4]], j => [sway('rz', 1.5 + j * 1.2, 2, i * .8 + r - j * .7), sway('rx', 1.5 + j * 1.2, 1.6, i * 1.3 - j * .7)]); if ((i + r) % 3 === 0) blob(m, n + 'd', n + '_5', [0, len * .16 + .6, 0], .75, A[3], A[4], i); } });
+    /* 後ろ髪 */
+    for (let i = 0; i < 6; i++) plate(m, 'bk' + i, 'body', [(i - 2.5) * 2.6, 5, -7.6], [-52 - (i % 2) * 12, 0, (i - 2.5) * -6], [[2.6, 2.4, 2], [3, 2.6, 2.2, -34], [4, 2.2, 1.9, -34], [4 + (i % 3) * .8, 1.6, 1.4, -14], [2.8, .9, .8, 6]], [A[0], A[1], A[2], A[3], A[4]], j => [sway('rx', 1.5 + j * 1.2, 2, i - j * .7)]);
+    /* 前髪：目の上へ短くかかる */
+    for (let i = 0; i < 6; i++) plate(m, 'fr' + i, 'body', [(i - 2.5) * 2.6, 5.4, 7.4], [48, 0, (i - 2.5) * -9], [[1.8, 2.3, 1.5], [1.6, 1.9, 1.3, 44], [1.1 + (i % 2) * .7, 1.1, .9, 40]], [A[0], A[2], A[3]], j => [sway('rx', 2 + j, 2.2, i - j * .6)]);
+    /* 頭の皮：ひび割れた溶岩の殻 */
+    m.box('body', -8.4, 5.2, -8.4, 16.8, 1.4, 16.8, cr); both(s => { [[4, 5.4, 4], [-2, 6, 5], [-6.4, 4.6, 3]].forEach(([z, h, d], i) => m.box('body', X(s, 7.8, .8), 6 - h, z - d / 2, .8, h, d, i % 2 ? c2 : cr)); });
+    /* 足：すねを溶岩が伝い、足元で燃える */
+    both(s => { const l = side(s) + '_leg'; at(l); for (let i = 0; i < 6; i++) { const a = i * 60, S = Math.sin(a * D2R), C = Math.cos(a * D2R); lick('ft' + s + i, l, [S * 2, -14.6, C * 2], [C * 32 - 6, 0, S * -32], 5 + (i % 2) * 2, 1.7, -8, A, i + s); } for (let i = 0; i < 5; i++) { const a = i * 72 + 20, S = Math.sin(a * D2R), C = Math.cos(a * D2R); plate(m, 'th' + s + i, l, [S * 1.7, .6, C * 1.7], [180 - C * 5, 0, S * 5], [[2.2, 1.5, 1.5], [2 + (i % 3) * 1.3, 1.1, 1.1], [1.4, .6, .6]], [A[1], A[2], A[3]]); } });
+  } });
+
 /* ===== エンダードラゴン：体から生えたなめらかな殻と宝玉、流れる帯。黒い体を見せ、機械の部品は使わない ===== */
 def({ id: 'ender_dragon', entities: ['ender_dragon'], models: ['ender_dragon'], root: 1, legs: null, lift: 0,
   parts: { head: { s: [1.08, 1.08, 1.08] }, left_wing: { s: [1.06, 1.15, 1.06] }, right_wing: { s: [1.06, 1.15, 1.06] } },

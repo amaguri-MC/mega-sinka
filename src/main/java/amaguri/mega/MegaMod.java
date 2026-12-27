@@ -58,7 +58,8 @@ public final class MegaMod implements ModInitializer {
 		"wolf", "bee", "iron_golem", "ender_dragon", "pig", "sheep", "blaze", "ghast", "phantom", "wither_skeleton", "warden", "guardian",
 		"wither", "elder_guardian", "ravager", "piglin", "hoglin", "horse", "cat", "slime",
 		"villager", "snow_golem", "endermite", "silverfish", "magma_cube", "shulker", "vex", "pillager",
-		"drowned", "husk", "stray", "cave_spider", "fox", "goat", "rabbit", "turtle");
+		"drowned", "husk", "stray", "cave_spider", "fox", "goat", "rabbit", "turtle",
+		"squid", "dolphin", "parrot", "bat", "panda", "polar_bear", "camel", "strider");
 	/** 演出の長さと、姿が変わる瞬間（残り時間）。20 = 1秒 */
 	public static final int EVOLVE_TICKS = 50;
 	private static final int CHANGE_AT = 18;
