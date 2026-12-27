@@ -652,9 +652,9 @@ def({ id: 'husk', entities: ['husk'], models: ['husk'], root: 1.2, legs: ['right
     /* 竜巻：長さの違う砂の帯が、広がりながら巻き上がる */
     at('root'); m.bone('st', 'root', 0, -24, 0); m.by.st.an = [spin('ry', 110)]; m.bone('dg', 'root', 0, -24, 0); m.by.dg.an = [spin('ry', 70)];
     /* 継ぎ目が出ないよう、影のない素材で細い帯を重ねる。両端は細く消える */
-    const P = ['#a98a58', '#bb9c68', '#cbb07c', '#d8c08e'].map(c => Mat.plain(c));
+    const P = ['#b89a66', '#c8aa76', '#d6bc88', '#e4cf9e'].map(c => Mat.lit(c, .3));
     /* 砂粒の霧を三重に重ねる。層ごとに速さが違うので、流れて見える */
-    const D1 = [['#b8955e', '#d9c08c', .8], ['#c6a670', '#e6d3a4', .62], ['#a98752', '#cfb47e', .46]].map(a => Mat.dust(...a));
+    const D1 = [['#c9ab74', '#e6d3a2', .5], ['#d2b680', '#eddcb0', .36], ['#bf9f68', '#dcc592', .25]].map(a => Mat.dust(...a));
     [[0, 'st', 150, 3], [1, 'dg', 95, 4.3], [2, 'mist', 60, 5.8]].forEach(([l, b, sp, R0]) => { if (b === 'mist') { m.bone(b, 'root', 0, -24, 0); m.by[b].an = [spin('ry', sp)]; } [[0, 6.4], [5.4, 6.6], [11, 6.4]].forEach(([y, h], k) => { const cnt = 12, tilt = 30, R = R0 + (y + h / 2) * .58; for (let i = 0; i < cnt; i++) { const a = i * 30 + k * 11 + l * 7, n = 'fg' + l + k + 'v' + i, w = 2 * (R + h * .3) * Math.tan(15 * D2R) + .6; m.bone(n, b, Math.sin(a * D2R) * R, y + h / 2, Math.cos(a * D2R) * R, tilt, a, 0); m.box(n, -w / 2, -h / 2 - .3, 0, w, h + .6 + (i * 5 % 3) * .5, 0, D1[Math.min(2, l + (k === 2 ? 1 : 0))]); } }); });
     /* 霧の中を走る、濃い砂の筋 */
     for (let q = 0; q < 14; q++) { const y0 = .4 + q * 1.05, cnt = 5 + (q * 5 % 4), a0 = q * 137.5, rise = .22 + (q * 3 % 4) * .08, dr = ((q * 7 % 5) - 1) * .6; for (let i = 0; i < cnt; i++) { const t = (i + .5) / cnt, y = y0 + i * rise, R = 3.6 + y * .58 + dr, a = a0 + i * 13, h = Math.max(.14, Math.sin(Math.PI * t) * .62), n = 'sa' + q + 'v' + i, w = R * 13 * D2R * 1.1; m.bone(n, 'st', Math.sin(a * D2R) * R, y, Math.cos(a * D2R) * R, 0, a, Math.atan(rise / (R * 13 * D2R)) / D2R); m.box(n, -w / 2, -h / 2, -h * .5, w, h, h, P[1 + (q % 3)]); } }

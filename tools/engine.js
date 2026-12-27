@@ -59,7 +59,7 @@ const Mat = {
   /* 光がにじむ単色。e=明るさ(0〜1) */
   lit(c, e) { const a = hex(c); return () => [...a, e]; },
   /* 砂けむり：粒だけを描き、すき間は抜く。k=濃さ。上のふちほど薄い */
-  dust(c, c2, k) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const n = vnoise(u / 5, v / 1.6, s) * .6 + hash2(u, v, s) * .55; if (n > k * (.72 + .5 * v / h) + .12) return null; const q = hash2(u >> 1, v, s + 7); return [...A.map((x, i) => Math.round(x + (B[i] - x) * q)), .12]; }; },
+  dust(c, c2, k) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const n = vnoise(u / 5, v / 1.6, s) * .6 + hash2(u, v, s) * .55; if (n > k * (.72 + .5 * v / h) + .12) return null; const q = hash2(u >> 1, v, s + 7); return [...A.map((x, i) => Math.round(x + (B[i] - x) * q)), .5]; }; },
   plain(c) { const a = hex(c); return () => [...a, 0]; },
   /* なめらかな肌：むらを抑え、縁だけ少し暗い */
   soft(c) { const a = hex(c); return (u, v, w, h, f, R, s) => { const k = Math.round(((vnoise(u / 3, v / 3, s) - .5) * .16 - v / Math.max(h, 1) * .07 - (edge(u, v, w, h) && w > 3 && h > 3 ? .07 : 0)) * 24) / 24; return [...a.map(x => Math.round(clamp(x * (1 + k), 0, 255))), 0]; }; },
