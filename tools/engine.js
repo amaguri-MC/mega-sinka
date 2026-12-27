@@ -56,6 +56,8 @@ const Mat = {
   fluff(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => { const tip = v === 0 ? 1 : v === h - 1 ? -1.5 : 0; return [...pick(r, 3.7 + tip + (hash2(u, 3, s) - .5) * 2.2 - (f === 'd' || f === 'b' ? 1 : 0)), .2]; }; },
   gold(c) { const r = ramp(c); return (u, v, w, h, f, R, s) => [...pick(r, (f === 't' ? 3.9 : v === 0 && h > 1 ? 3.7 : 3) - (f === 'r' || f === 'l' ? .9 : f === 'd' ? 1.6 : 0) - (u === w - 1 && w > 1 ? .9 : 0)), .2]; },
   /* 無地：継ぎ目を見せたくない細かい節に使う */
+  /* なめらかな飛膜：後ろのふちが弧を描く。c=付け根、c2=ふち */
+  web(c, c2, seg) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const p = (u + .5) / w * seg, q = p - Math.floor(p), cut = Math.sin(q * Math.PI) * h * .2; if (v < cut) return null; const k = Math.round(clamp((v - cut) / (h - cut), 0, 1) * 10) / 10, n = 1 + (vnoise(u / 3, v / 3, s) - .5) * .1; return [...A.map((x, i) => Math.round(clamp((B[i] + (x - B[i]) * Math.pow(k, .7)) * n, 0, 255))), .12]; }; },
   /* 光がにじむ単色。e=明るさ(0〜1) */
   lit(c, e) { const a = hex(c); return () => [...a, e]; },
   /* 砂けむり：粒だけを描き、すき間は抜く。k=濃さ。上のふちほど薄い */
