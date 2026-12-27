@@ -362,6 +362,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		var sv = sp.getServer();
 		sv.runCommand("tp @e[type=!player] 0 -300 0");
 		sv.runCommand("kill @e[type=!player]");
+		sv.runCommand("setblock 0 " + Y + " 0 minecraft:air"); // スノーゴーレムが残した雪を消す
 		ctx.waitTicks(4);
 		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s%s}", s.id, Y + s.up, extra(s.id), nbt));
 		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
