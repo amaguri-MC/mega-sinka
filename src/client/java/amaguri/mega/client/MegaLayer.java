@@ -8,12 +8,15 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.CatRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.client.renderer.entity.state.HorseRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
+import net.minecraft.client.renderer.entity.state.RabbitRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.entity.animal.fox.Fox;
 
 /** 元のmobの上に飾りを重ねる層。 */
 public final class MegaLayer extends RenderLayer<LivingEntityRenderState, EntityModel<LivingEntityRenderState>> {
@@ -39,6 +42,8 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
 		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p)
 			: state instanceof CatRenderState c ? catFur(c)
+			: state instanceof FoxRenderState f ? f.variant == Fox.Variant.SNOW ? 0xFFE6ECF0 : 0xFFE5822E
+			: state instanceof RabbitRenderState r ? rabbitFur(r)
 			// 染めていないシュルカーは、元の殻と同じ薄紫
 			: state instanceof ShulkerRenderState k ? k.color == null ? 0xFFA77BA7 : k.color.getTextureDiffuseColor() | 0xFF000000 : -1;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
@@ -53,6 +58,16 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 		String path = s.texture == null ? "" : s.texture.getPath();
 		return path.contains("black") ? 0xFF34303C : path.contains("shorthair") ? 0xFF9AA0A6 : path.contains("red") ? 0xFFEFA046 : path.contains("siamese") ? 0xFFE6DAC4
 			: path.contains("tabby") ? 0xFFA08462 : path.contains("jellie") ? 0xFFB4B4B0 : path.contains("persian") ? 0xFFF2D9B4 : path.contains("calico") ? 0xFFEDE6DC : 0xFFF4F2F0;
+	}
+
+	private static int rabbitFur(RabbitRenderState s) {
+		return switch (s.variant == null ? "" : s.variant.getSerializedName()) {
+			case "brown" -> 0xFFA07E5C;
+			case "black" -> 0xFF3A3434;
+			case "gold" -> 0xFFEAC67E;
+			case "salt" -> 0xFFB0A294;
+			default -> 0xFFF6F3EE;
+		};
 	}
 
 	/** ブタは住む場所で肌の色が違うので、尻尾と鼻をそれに合わせる。 */

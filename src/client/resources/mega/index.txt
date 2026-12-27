@@ -35,4 +35,12 @@ magma_cube
 shulker
 vex
 pillager
+drowned
+husk
+stray
+cave_spider
+fox
+goat
+rabbit
+turtle
 ender_dragon

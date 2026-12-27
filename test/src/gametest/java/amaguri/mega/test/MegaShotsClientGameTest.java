@@ -35,9 +35,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("wither", 2.1, 15, .6), new Shot("elder_guardian", 1, 13, 2), new Shot("ravager", 1.3, 10, 0), new Shot("piglin", 1.4, 5.8, 0),
 		new Shot("hoglin", 1.1, 8, 0), new Shot("horse", 1.4, 8, 0), new Shot("cat", .75, 4.8, 0), new Shot("slime", 1.2, 9, 0),
 		new Shot("villager", 1.4, 6, 0), new Shot("snow_golem", 1.4, 7, 0), new Shot("endermite", .35, 3, 0), new Shot("silverfish", .4, 3.8, 0),
-		new Shot("magma_cube", 1.4, 11, 0), new Shot("shulker", .9, 5.4, 0), new Shot("vex", .6, 4.6, .8), new Shot("pillager", 1.4, 6, 0)};
+		new Shot("magma_cube", 1.4, 11, 0), new Shot("shulker", .9, 5.4, 0), new Shot("vex", .6, 4.6, .8), new Shot("pillager", 1.4, 6, 0),
+		new Shot("drowned", 1.4, 6.4, 0), new Shot("husk", 1.4, 6.8, 0), new Shot("stray", 1.4, 7.4, 0), new Shot("cave_spider", .7, 5.8, 0),
+		new Shot("fox", 1, 6.4, 0), new Shot("goat", 1.2, 7.4, 0), new Shot("rabbit", .6, 4, 0), new Shot("turtle", 1, 8, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("drowned", "husk", "stray", "cave_spider", "fox", "goat", "rabbit", "turtle");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -84,6 +86,14 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			if (!skip(shot("shulker"))) for (int c : new int[] {4, 9}) {
 				nbt = ",Color:" + c + "b,Peek:40b";
 				pose(ctx, sp, shot("shulker"), "5_iro" + c, 35, 12);
+			}
+			if (!skip(shot("fox"))) {
+				nbt = ",Type:\"snow\"";
+				pose(ctx, sp, shot("fox"), "5_yuki", 35, 12);
+			}
+			if (!skip(shot("rabbit"))) for (int c : new int[] {0, 1, 2, 4}) {
+				nbt = ",RabbitType:" + c;
+				pose(ctx, sp, shot("rabbit"), "5_iro" + c, 35, 12);
 			}
 			if (!skip(shot("villager"))) {
 				nbt = ",VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:desert\"}";
@@ -349,6 +359,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			case "slime", "magma_cube" -> ",Size:3";
 			case "pillager" -> ",equipment:{mainhand:{id:\"minecraft:crossbow\",count:1}}";
 			case "horse" -> ",Variant:3";
+			case "stray" -> ",equipment:{mainhand:{id:\"minecraft:bow\",count:1}}";
+			case "fox" -> ",Type:\"red\"";
 			default -> "";
 		};
 	}
