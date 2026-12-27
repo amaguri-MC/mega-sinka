@@ -38,10 +38,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("magma_cube", 1.4, 11, 0), new Shot("shulker", .9, 5.4, 0), new Shot("vex", .6, 4.6, .8), new Shot("pillager", 1.4, 6, 0),
 		new Shot("drowned", 1.4, 6.4, 0), new Shot("husk", 1.4, 6.8, 0), new Shot("stray", 1.4, 7.4, 0), new Shot("cave_spider", .7, 5.8, 0),
 		new Shot("fox", 1, 6.8, 0), new Shot("goat", 1.2, 7.4, 0), new Shot("rabbit", .7, 5, 0), new Shot("turtle", 1.1, 7.6, 0),
-		new Shot("squid", .8, 10, 3), new Shot("dolphin", .8, 7, .6), new Shot("parrot", 1.1, 6, 0), new Shot("bat", .6, 7.4, 1),
+		new Shot("squid", .8, 10, 3), new Shot("dolphin", .8, 7, .6), new Shot("parrot", 1.1, 6, 0), new Shot("bat", .5, 7.6, 1),
 		new Shot("panda", 1.7, 9.5, 0), new Shot("polar_bear", 1.7, 9.5, 0), new Shot("camel", 2.1, 10, 0), new Shot("strider", 1.7, 9.5, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("squid", "dolphin", "parrot", "bat", "panda", "polar_bear", "camel", "strider");
+	private static final Set<String> WORK = Set.of();
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
