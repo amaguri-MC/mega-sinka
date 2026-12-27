@@ -469,17 +469,17 @@ function shard(m, n, p, pos, r, L, w, t, an) { m.bone(n, p, ...pos, ...r); if (a
 
 /* ===== 村人：エメラルドの大商人。額・背中・肩・すそから結晶が生え、手の前に大きな宝石が浮かぶ ===== */
 def({ id: 'villager', entities: ['villager'], models: ['villager', 'villager_no_hat'], root: 1.14, legs: ['right_leg', 12],
-  parts: { head: { p: [0, -.2, -.4], s: [1.14, 1.14, 1.14] }, nose: { p: [0, -.4, 2.2], s: [1.6, 1.7, 1.6] }, body: { s: [1.24, 1, 1.28] }, arms: { p: [0, 0, -.6], s: [1.2, 1.1, 1.1] }, right_leg: { p: [-.3, 0, 0], s: [1.15, 1, 1.15] }, left_leg: { p: [.3, 0, 0], s: [1.15, 1, 1.15] } },
+  parts: { head: { p: [0, -.2, -.4], s: [1.14, 1.14, 1.14] }, nose: { p: [0, -.4, 1.4], s: [1.35, 1.5, 1.4] }, body: { s: [1.24, 1, 1.28] }, arms: { p: [0, 0, -.6], s: [1.2, 1.1, 1.1] }, right_leg: { p: [-.3, 0, 0], s: [1.15, 1, 1.15] }, left_leg: { p: [.3, 0, 0], s: [1.15, 1, 1.15] } },
   build(m, at) {
     const c1 = Mat.crystal('#1fae5c'), c2 = Mat.gem('#3df08c'), c3 = Mat.crystal('#148a48'), gl = Mat.glow('#7dffb4'), br = Mat.soft('#4a3426'), gd = Mat.gold('#e8b83a'), t = [c1, c2], u = [c3, c2];
-    at('head'); both(s => { m.bone('bw' + s, 'head', s * 1.9, 4.9, 4, 0, 0, s * 7); m.box('bw' + s, -2.2, -.55, 0, 4.4, 1.2, .8, br); m.box('head', X(s, 1.1, 1.8), 3, 3.98, 1.8, 1, .16, gl); chain(m, 'bt' + s, 'bw' + s, [s * 2, .1, .3], [0, 0, s * -112], [[1.6, .9], [1.3, .5, 0, s * -26]], [br]); });
+    at('head'); both(s => { m.bone('bw' + s, 'head', s * 1.9, 4.9, 4, 0, 0, s * 7); m.box('bw' + s, -1.9, -.4, 0, 3.8, .9, .45, br); m.box('head', X(s, 1.1, 1.8), 3, 3.98, 1.8, 1, .16, gl); });
     shard(m, 'fj', 'head', [0, 6.2, 3.6], [38, 0, 0], 3.4, 1.7, t); both(s => { shard(m, 'fk' + s, 'head', [s * 1.7, 6.6, 3.4], [30, 0, s * -22], 2.4, 1.2, u); });
     /* 背中：扇のように広がる結晶。外ほど短い */
     at('body'); for (let i = 0; i < 9; i++) { const a = (i - 4) * 19, L = 15 - Math.abs(i - 4) * 1.5 + (i % 2 ? -2 : 0); shard(m, 'fa' + i, 'body', [Math.sin(a * D2R) * 2.6, -3.4 + Math.cos(a * D2R) * 1.6, -3 - (i % 2) * .6], [-16 - (i % 2) * 7, 0, -a], L, 2.5 - Math.abs(i - 4) * .16, i % 2 ? u : t, [sway('rx', 1.6, 1.2, i * .8)]); }
     for (let i = 0; i < 4; i++) shard(m, 'bk' + i, 'body', [(i % 2 ? 1 : -1) * 1.3, -6.6 - i * 2.6, -2.9], [-66 - i * 6, 0, (i % 2 ? -1 : 1) * 16], 5.4 - i * .8, 2 - i * .2, i % 2 ? u : t);
     both(s => { [[4, .3, 0, 4.6, 1.8, -36], [4.6, -.8, 1.6, 3.2, 1.4, -62], [4.4, -.9, -1.8, 3.4, 1.4, -58]].forEach(([x, y, z, L, w, r], i) => shard(m, 'sh' + s + i, 'body', [s * x, y, z], [z * 7, 0, s * r], L, w, i ? u : t)); });
-    /* すそ：結晶がふちどる */
-    for (let i = 0; i < 16; i++) { const q = i >> 2, j = i % 4 - 1.5, side0 = q % 2, n = 'hm' + i; shard(m, n, 'body', side0 ? [(q === 1 ? 1 : -1) * 4.1, -16.4 - (i % 2) * .8, j * 1.5] : [j * 2, -16.4 - (i % 2) * .8, (q ? -1 : 1) * 3.45], side0 ? [168, 0, (q === 1 ? 1 : -1) * 14] : [(q ? -1 : 1) * 164, 0, 0], 3.6 + (i % 3) * .7, 1.35, i % 2 ? u : t); }
+    /* すそ：地面から育ったような結晶の群れ。大小まぜ、後ろほど厚く、前は開ける */
+    for (let i = 0; i < 13; i++) { const a = 48 + i * 22, S = Math.sin(a * D2R), C = Math.cos(a * D2R), back = (1 - C) / 2, k = [1, .55, .8, .45, .9][i % 5]; shard(m, 'hm' + i, 'body', [S * 4, -17.4 + k * 1.4, C * 3.3], [C * 26, 0, S * -26], (3 + back * 3.4) * k + 1, 1 + k * .9, i % 2 ? u : t); }
     /* 手の前に浮かぶ大きなエメラルド */
     at('root'); m.bone('big', 'root', 0, -8.6, 9.4); m.by.big.an = [sway('y', .6, 1.7), spin('ry', 45)]; m.box('big', -1.9, -2.4, -1.9, 3.8, 4.8, 3.8, c2); m.bone('bg2', 'big', 0, 0, 0, 0, 45); m.box('bg2', -1.6, -2.9, -1.6, 3.2, 5.8, 3.2, c1); m.box('big', -.9, -3.9, -.9, 1.8, 7.8, 1.8, c2);
   } });
@@ -492,8 +492,9 @@ def({ id: 'snow_golem', entities: ['snow_golem'], models: ['snow_golem'], root: 
     /* 玉のふち：段をつけて丸くし、つららを下げる */
     const rim = (b, R, y, n, L, k) => { for (let i = 0; i < n; i++) { const a = i * 360 / n, sn1 = Math.sin(a * D2R), cs = Math.cos(a * D2R), q = R / Math.max(Math.abs(sn1), Math.abs(cs)) * .99; shard(m, k + i, b, [sn1 * q, y, cs * q], [180, 0, 0], L * (.55 + ((i * 5 + n) % 7) / 9), 1.3 - (i % 3) * .2, i % 2 ? u : t); } };
     at('upper_body'); rim('upper_body', 5.2, 1.1, 20, 4.2, 'iu');
-    const drift = (b, R, y, n, k) => { for (let i = 0; i < n; i++) { const a = (i + .5) * 360 / n, S = Math.sin(a * D2R), C = Math.cos(a * D2R), q = R / Math.max(Math.abs(S), Math.abs(C)) * .97, e = k + i; m.bone(e, b, S * q, y, C * q, 0, a); m.box(e, -1.6, -.9 - (i % 3) * .35, -1.5, 3.2, 1.5 + (i % 3) * .35, 2.1, i % 3 ? sn : sb); } }; drift('upper_body', 4.9, 9.6, 14, 'du');
-    at('lower_body'); drift('lower_body', 5.9, 11.3, 18, 'dl'); for (let i = 0; i < 10; i++) { const a = i * 36 + 12; m.bone('dr' + i, 'lower_body', Math.sin(a * D2R) * 6.4, .1, Math.cos(a * D2R) * 6.4, 0, a); m.box('dr' + i, -2, 0, -1.4, 4, 1.8 + (i % 3) * .6, 3 + (i % 2), i % 2 ? sn : sb); }
+    at('lower_body'); rim('lower_body', 6.2, 11.6, 22, 4.6, 'il');
+    /* 足元：吹きだまり。大きさの違う雪の山がもたれかかる */
+    for (let i = 0; i < 12; i++) { const a = i * 30 + (i * 7 % 5) * 4, h = 1.6 + (i * 5 % 7) * .55, w = 3 + (i * 3 % 4) * .5, n = 'dr' + i; m.bone(n, 'lower_body', Math.sin(a * D2R) * 5.8, .1, Math.cos(a * D2R) * 5.8, 0, a + (i % 3) * 9); m.box(n, -w / 2, 0, -1.2, w, h, 2.6, sn); m.box(n, -w * .4, 0, .8, w * .8, h * .55, 1.7, sn); m.box(n, -w * .32, h - .1, -1, w * .64, .6, 1.8, sn); }
     /* 首：氷の結晶のえり巻き */
     for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) { const a = (i + r / 2) * 30; shard(m, 'cl' + r + i, 'upper_body', [Math.sin(a * D2R) * 4.4, 8.6, Math.cos(a * D2R) * 4.4], [(r ? 78 : 100) * Math.cos(a * D2R), 0, -(r ? 78 : 100) * Math.sin(a * D2R)], (r ? 3.4 : 4.4) + (i % 2) * .9, 1.7, r ? t : u); }
     /* 頭：雪の帽子と氷の冠 */
@@ -508,12 +509,12 @@ def({ id: 'snow_golem', entities: ['snow_golem'], models: ['snow_golem'], root: 
 def({ id: 'endermite', entities: ['endermite'], models: ['endermite'], root: 1.75, legs: null, lift: 0,
   parts: { segment0: { s: [1.15, 1.1, 1.1] }, segment1: { s: [1.15, 1.05, 1.1] }, segment2: { s: [1.3, 1.1, 1.6] }, segment3: { s: [2.2, 1.2, 1.4] } },
   build(m, at) {
-    const p1 = Mat.soft('#1d6b60'), p2 = Mat.soft('#2f9a86'), hi = Mat.glow('#d8fff4'), bd = Mat.skin('#2a2036'), b2 = Mat.skin('#3d2f50'), ey = Mat.glow('#e07bff'), sp = Mat.horn('#6d4696'), gl = Mat.horn('#b07ae0');
-    const pearl = (n, b, pos, r, ph) => { m.bone(n, b, ...pos); m.by[n].an = [sway('sy', .06, 2.4, ph)]; marble(m, n, r, p1, p2, hi); };
+    const p1 = Mat.soft('#2b8c7c'), p2 = Mat.soft('#6fd8c0'), hi = Mat.glow('#d8fff4'), bd = Mat.skin('#2a2036'), b2 = Mat.skin('#3d2f50'), ey = Mat.glow('#e07bff'), sp = Mat.horn('#6d4696'), gl = Mat.horn('#b07ae0');
+    const pearl = (n, b, pos, r, ph) => { m.bone(n, b, ...pos); m.by[n].an = [sway('sy', .06, 2.4, ph)]; marble(m, n, r, p1, p1, hi); [[-.5, .28, .62, .3], [-.05, .02, .84, .34], [.38, -.3, .72, .28]].forEach(([x, y, z, k]) => { for (const q of [1, -1]) { m.box(n, (x * q - k / 2) * r, (y - k * .4) * r, q > 0 ? (z + .1) * r : -(z + .22) * r, k * r, k * .8 * r, .12 * r, p2); m.box(n, q > 0 ? (z + .1) * r : -(z + .22) * r, (y - k * .4) * r, (-x * q - k / 2) * r, .12 * r, k * .8 * r, k * r, p2); } }); };
     const legs = (b, x, y, z, L, k) => both(s => { const n = k + s; chain(m, n, b, [s * x, y, z], [0, s * 0, s * -64], [[L * .5, .5], [L * .6, .3, 0, s * -78]], [sp, gl], j => j ? null : [sway('rz', 9, 7, ph0++), sway('rx', 9, 7, ph0)]); }); let ph0 = 0;
     const spine = (b, pos, L, k, a = -40) => both(s => chain(m, k + s, b, [s * pos[0], pos[1], pos[2]], [a, 0, s * -48], [[L * .5, .75], [L * .35, .45, -12], [L * .3, .2, -12]], [sp, sp, gl]));
     /* 頭：パールが一つ目になる。牙と触角 */
-    at('segment0'); pearl('e0', 'segment0', [0, -1.3, 1.1], 1.35, 0); both(s => { chain(m, 'jw' + s, 'segment0', [s * 1.3, -2.4, 1], [78, 0, s * -22], [[1.3, .7], [1.2, .4, 6, s * 40]], [sp, gl]); chain(m, 'an' + s, 'segment0', [s * 1, -.2, .8], [44, 0, s * -28], [[1.8, .4], [1.6, .28, 20], [.5, .42, 24]], [sp, sp, ey], j => [sway('rx', 5, 3, j + s)]); }); legs('segment0', 1.9, -2.2, 0, 2, 'l0');
+    at('segment0'); pearl('e0', 'segment0', [0, .5, -.2], .85, 0); both(s => { m.box('segment0', X(s, .45, 1.15), -1.5, .92, 1.15, .7, .22, ey); chain(m, 'jw' + s, 'segment0', [s * 1.3, -2.4, 1], [78, 0, s * -22], [[1.3, .7], [1.2, .4, 6, s * 40]], [sp, gl]); chain(m, 'an' + s, 'segment0', [s * 1, -.2, .8], [44, 0, s * -28], [[1.8, .4], [1.6, .28, 20], [.5, .42, 24]], [sp, sp, ey], j => [sway('rx', 5, 3, j + s)]); }); legs('segment0', 1.9, -2.2, 0, 2, 'l0');
     at('segment1'); pearl('e1', 'segment1', [0, .5, 0], 2, 1.2); spine('segment1', [2.4, -.4, 1.4], 2.4, 's1a', 10); spine('segment1', [2.6, -.6, -1.2], 3, 's1b'); legs('segment1', 2.9, -3, 1.3, 2.6, 'l1a'); legs('segment1', 2.9, -3, -1.1, 2.6, 'l1b');
     at('segment2'); pearl('e2', 'segment2', [0, .2, 0], 1.1, 2.4); spine('segment2', [1.3, -.7, 0], 1.8, 's2');
     /* 尾：元の体の先に、パールを載せた節が続く */
@@ -527,7 +528,7 @@ def({ id: 'silverfish', entities: ['silverfish'], models: ['silverfish'], root: 
     const s1 = Mat.soft('#77808a'), s2 = Mat.soft('#a9b4bf'), s3 = Mat.soft('#dfe8ef'), gl = Mat.glow('#eaf8ff'), ey = Mat.glow('#ff5a4a'), dk = Mat.soft('#4e565f');
     /* 節ごとに、真ん中から左右へ毛を並べる。頭側は立ち、尾側は寝る */
     const row = (b, hw, top, z, n, L, a, k) => { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0, c = Math.abs(u); chain(m, k + i, b, [u * hw, top - c * c * hw * .55, z], [a - c * 16, 0, u * -74], [[L * .42 * (1 - c * .18), .95], [L * .36, .7, -11, u * -9], [L * .3, .36, -12, u * -12]], [s1, s2, s3], j => [sway('rx', 3 + j, 2.6, u * 1.6 + z * .4 + j * -.7)]); } };
-    at('segment0'); both(s => { m.box('segment0', X(s, .45, .8), -1, .85, .8, .7, .3, ey); chain(m, 'an' + s, 'segment0', [s * .9, -.2, .9], [62, 0, s * -30], [[2.5, .5], [2.4, .42, 10, s * -8], [2.2, .34, 14, s * -8], [1.4, .22, 16, s * -6]], [s2, s3, s3, gl], j => [sway('rx', 4 + j, 2.2, j * -.8 + s), sway('rz', 4 + j, 1.8, j * -.8)]); chain(m, 'jw' + s, 'segment0', [s * .8, -1.5, .9], [96, 0, s * -12], [[.9, .5], [.8, .3, 0, s * 40]], [s2, s3]); }); row('segment0', 1.2, -.1, -.2, 5, 3.2, -30, 'r0');
+    at('segment0'); both(s => { m.box('segment0', X(s, .45, .8), -1, .85, .8, .7, .3, ey); chain(m, 'an' + s, 'segment0', [s * 1.1, -.1, .7], [34, 0, s * -52], [[2.5, .5], [2.4, .42, 10, s * -8], [2.2, .34, 12, s * -8], [1.4, .22, 12, s * -6]], [s2, s2, s3, s3], j => [sway('rx', 4 + j, 2.2, j * -.8 + s), sway('rz', 4 + j, 1.8, j * -.8)]); chain(m, 'jw' + s, 'segment0', [s * .8, -1.5, .9], [96, 0, s * -12], [[.9, .5], [.8, .3, 0, s * 40]], [s2, s3]); }); row('segment0', 1.2, -.1, -.2, 5, 3.2, -30, 'r0');
     at('segment1'); row('segment1', 1.9, 0, 0, 7, 5, -34, 'r1');
     at('segment2'); row('segment2', 2.8, 0, .9, 9, 7, -36, 'r2'); row('segment2', 2.8, .1, -.7, 9, 7.6, -44, 'r3');
     at('segment3'); row('segment3', 1.4, 0, .3, 7, 6.4, -50, 'r4'); row('segment3', 1.4, 0, -1, 7, 5.8, -56, 'r5');
@@ -535,7 +536,7 @@ def({ id: 'silverfish', entities: ['silverfish'], models: ['silverfish'], root: 
     /* 脚 */
     [['segment1', 1.9, -2.4], ['segment2', 2.8, -3.2], ['segment3', 1.4, -2.3]].forEach(([b, x, y], i) => both(s => chain(m, 'lg' + i + s, b, [s * x, y, .2], [0, 0, s * -70], [[1.7, .5], [1.6, .36, 0, s * -72]], [dk, s3], j => j ? null : [sway('rz', 8, 7, i * 1.6 + s), sway('rx', 8, 7, i * 1.6)])));
     /* 三本の尾 */
-    at('segment6'); [-1, 0, 1].forEach(s => { const L = s ? 1 : 1.3; let p = 'segment6'; for (let i = 0; i < 6; i++) { const n = 'tl' + s + i, w = .85 - i * .11; m.bone(n, p, i ? 0 : s * .25, i ? 1.9 * L : -.5, i ? 0 : -.8, i ? 7 : -94, 0, i ? s * -4 : s * -24); m.by[n].an = [sway('rx', 4, 2, i * -.7 + s), sway('rz', 6, 1.7, i * -.7 + s)]; m.box(n, -w / 2, -.1, -w / 2, w, 2.1 * L, w, i > 4 ? gl : i % 2 ? s2 : s3); if (i < 5) both(q => chain(m, n + 'h' + q, n, [q * w * .3, 1 * L, 0], [0, 0, q * -46], [[1.3 - i * .15, .3], [.8, .18, 0, q * 16]], [s2, s3])); p = n; } });
+    at('segment6'); [-1, 0, 1].forEach(s => { const L = s ? 1 : 1.3; let p = 'segment6'; for (let i = 0; i < 6; i++) { const n = 'tl' + s + i, w = .85 - i * .11; m.bone(n, p, i ? 0 : s * .25, i ? 1.9 * L : -.5, i ? 0 : -.8, i ? 7 : -94, 0, i ? s * -4 : s * -24); m.by[n].an = [sway('rx', 4, 2, i * -.7 + s), sway('rz', 6, 1.7, i * -.7 + s)]; m.box(n, -w / 2, -.1, -w / 2, w, 2.1 * L, w, i % 2 ? s2 : s3); if (i < 5) both(q => chain(m, n + 'h' + q, n, [q * w * .3, 1 * L, 0], [0, 0, q * -46], [[1.3 - i * .15, .3], [.8, .18, 0, q * 16]], [s2, s3])); p = n; } });
   } });
 
 /* ===== マグマキューブ：体そのものが火山。頂上から溶岩があふれ、割れ目を流れる ===== */
@@ -572,8 +573,7 @@ def({ id: 'shulker', entities: ['shulker'], models: ['shulker'], root: 1.06, leg
     mini('m0', 'lid', [0, 18.2, -.4], [0, 14, 0], 3, 0); mini('m1', 'lid', [-4.8, 16.4, 3.6], [10, -24, 18], 2.1, 1.3); mini('m2', 'lid', [5, 16.4, 2.4], [6, 32, -20], 1.9, 2.6); mini('m3', 'lid', [1.6, 16.6, -5], [-16, 160, -6], 1.8, 3.9);
     mini('m4', 'lid', [7.9, 9.6, -2.4], [0, 90, -78], 2.1, .7); mini('m5', 'lid', [-7.9, 8.8, 1.6], [0, -90, 78], 2.4, 2); mini('m6', 'lid', [-2, 10.4, -7.9], [-80, 180, 0], 2.2, 3.1);
     at('base'); mini('m7', 'base', [7.9, 3.6, 3.6], [0, 80, -84], 1.7, 1.9); mini('m8', 'base', [-7.9, 3.4, -3.4], [0, -100, 84], 1.8, 4.4); for (let q = 0; q < 4; q++) { m.bone('bs' + q, 'base', 0, 0, 0, 0, q * 90); m.box('bs' + q, -8.6, .02, 6.6, 17.2, 2.2, 2.4, a2); m.box('bs' + q, -6, .01, 8.4, 12, 1.3, 1.6, a1); }
-    /* 殻のすき間からもれる光と、まわりを回る光の弾 */
-    both(s => { m.box('base', X(s, 6, 1.2), 7.3, -7.2, 1.2, .9, 14.4, gl); m.box('base', -6, 7.3, X(s, 6, 1.2), 12, .9, 1.2, gl); });
+    /* まわりを回る光の弾 */
     at('root'); m.bone('orb', 'root', 0, -14, 0); m.by.orb.an = [spin('ry', 34)]; for (let i = 0; i < 4; i++) { const a = i * 90, n = 'bu' + i; m.bone(n, 'orb', Math.sin(a * D2R) * 14, i % 2 ? 3.4 : -2.6, Math.cos(a * D2R) * 14, 0, a); m.by[n].an = [sway('y', 1.6, 1.5, i), spin('rx', 90)]; m.box(n, -1.3, -1.3, -.3, 2.6, 2.6, .6, gl); m.box(n, -.3, -1.3, -1.3, .6, 2.6, 2.6, gl); m.box(n, -1.3, -.3, -1.3, 2.6, .6, 2.6, gl); m.box(n, -.6, -.6, -.6, 1.2, 1.2, 1.2, g2); }
     /* 中の頭：大きな目 */
     at('head'); both(s => { m.box('head', X(s, .35, 1.9), -4.1, 2.95, 1.9, 1.9, .3, ey); m.box('head', X(s, .9, .8), -3.9, 3.12, .8, 1.5, .3, pu); });
