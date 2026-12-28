@@ -42,10 +42,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("panda", 1.7, 9.5, 0), new Shot("polar_bear", 1.7, 9.5, 0), new Shot("camel", 2.1, 10, 0), new Shot("strider", 1.7, 9.5, 0),
 		new Shot("axolotl", .8, 6.2, 0), new Shot("frog", .85, 5.4, 0), new Shot("allay", .9, 7, .8), new Shot("mooshroom", 1.6, 9, 0),
 		new Shot("llama", 1.5, 8.4, 0), new Shot("sniffer", 1.8, 12, 0), new Shot("armadillo", 1.1, 6.6, 0), new Shot("pufferfish", .9, 8.4, .9),
-		new Shot("breeze", 1.6, 8, 0), new Shot("creaking", 2.7, 12.5, 0), new Shot("vindicator", 1.8, 8.6, 0), new Shot("evoker", 1.4, 7.4, 0),
+		new Shot("breeze", 1.8, 9.5, 0), new Shot("creaking", 2.7, 12.5, 0), new Shot("vindicator", 1.8, 8.6, 0), new Shot("evoker", 1.4, 7.4, 0),
 		new Shot("zombified_piglin", 1.4, 7.4, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("breeze", "creaking", "vindicator", "evoker", "zombified_piglin", "piglin_brute", "zoglin", "bogged");
+	private static final Set<String> WORK = Set.of("breeze", "piglin_brute");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
