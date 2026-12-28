@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.entity.state.RabbitRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
 import net.minecraft.client.renderer.entity.state.StriderRenderState;
+import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.animal.fox.Fox;
 
@@ -62,6 +63,7 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 			: state instanceof MushroomCowRenderState m ? m.variant != null && m.variant.name().equals("BROWN") ? 0xFFB08A62 : 0xFFD8262A
 			: state instanceof LlamaRenderState l ? wool(l)
 			: state instanceof CopperGolemRenderState c ? copper(c)
+			: state instanceof TropicalFishRenderState f ? fins(f)
 			// 染めていないシュルカーは、元の殻と同じ薄紫
 			: state instanceof ShulkerRenderState k ? k.color == null ? 0xFFA77BA7 : k.color.getTextureDiffuseColor() | 0xFF000000 : -1;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutoutCull(mega.texture), (p, out) -> {
@@ -102,6 +104,12 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 	private static int frogSkin(FrogRenderState s) {
 		String path = s.texture == null ? "" : s.texture.getPath();
 		return path.contains("cold") ? 0xFF7FB05A : path.contains("warm") ? 0xFFD8CFC0 : 0xFFE09048;
+	}
+
+	/** 熱帯魚のひれ。体の色に合わせ、体が白や灰色なら模様の色を使う。 */
+	private static int fins(TropicalFishRenderState s) {
+		int c = s.baseColor, r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+		return (Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) < 40 ? s.patternColor : c) | 0xFF000000;
 	}
 
 	/** 銅のさび具合。 */

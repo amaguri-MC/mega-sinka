@@ -29,7 +29,7 @@ public final class MegaModels {
 	public static final RenderStateDataKey<MegaPose> POSE = RenderStateDataKey.create(() -> "mega3c:pose");
 
 	/** モデルの根元が一段深い種類。ヴェックスも同じ作りだが、変形なしの見た目で確定しているので入れない。 */
-	private static final java.util.Set<String> INNER_ROOT = java.util.Set.of("frog", "allay", "creaking");
+	private static final java.util.Set<String> INNER_ROOT = java.util.Set.of("frog", "allay", "creaking", "nautilus", "nautilus_armor", "zombie_nautilus", "zombie_nautilus_coral");
 
 	private MegaModels() {}
 

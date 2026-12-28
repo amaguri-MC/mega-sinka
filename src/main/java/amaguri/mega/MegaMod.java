@@ -62,7 +62,8 @@ public final class MegaMod implements ModInitializer {
 		"squid", "dolphin", "parrot", "bat", "panda", "polar_bear", "camel", "strider",
 		"axolotl", "frog", "allay", "mooshroom", "llama", "trader_llama", "sniffer", "armadillo", "pufferfish",
 		"breeze", "creaking", "vindicator", "evoker", "zombified_piglin", "piglin_brute", "zoglin", "bogged",
-		"happy_ghast", "copper_golem", "skeleton_horse", "zombie_horse", "ocelot", "zombie_villager", "wandering_trader", "glow_squid");
+		"happy_ghast", "copper_golem", "skeleton_horse", "zombie_horse", "ocelot", "zombie_villager", "wandering_trader", "glow_squid",
+		"cod", "salmon", "tropical_fish", "tadpole", "nautilus", "zombie_nautilus", "sulfur_cube", "parched", "camel_husk", "donkey", "mule", "illusioner", "giant");
 	/** 演出の長さと、姿が変わる瞬間（残り時間）。20 = 1秒 */
 	public static final int EVOLVE_TICKS = 50;
 	private static final int CHANGE_AT = 18;

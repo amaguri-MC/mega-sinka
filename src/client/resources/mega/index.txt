@@ -75,4 +75,17 @@ ocelot
 zombie_villager
 wandering_trader
 glow_squid
+cod
+salmon
+tropical_fish
+tadpole
+nautilus
+zombie_nautilus
+sulfur_cube
+parched
+camel_husk
+donkey
+mule
+illusioner
+giant
 ender_dragon

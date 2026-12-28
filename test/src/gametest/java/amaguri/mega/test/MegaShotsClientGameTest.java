@@ -45,9 +45,13 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("breeze", 1.8, 9.5, 0), new Shot("creaking", 2.7, 12.5, 0), new Shot("vindicator", 1.8, 8.6, 0), new Shot("evoker", 1.4, 7.4, 0),
 		new Shot("zombified_piglin", 1.4, 7.4, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0),
 		new Shot("happy_ghast", 2.6, 20, 2), new Shot("copper_golem", 1.4, 7, 0), new Shot("skeleton_horse", 2, 11, 0), new Shot("zombie_horse", 1.6, 8.6, 0),
-		new Shot("ocelot", .8, 5, 0), new Shot("zombie_villager", 1.5, 6.8, 0), new Shot("wandering_trader", 2.3, 9.8, 0), new Shot("glow_squid", .9, 10, 3)};
+		new Shot("ocelot", .8, 5, 0), new Shot("zombie_villager", 1.5, 6.8, 0), new Shot("wandering_trader", 2.3, 9.8, 0), new Shot("glow_squid", .9, 10, 3),
+		new Shot("cod", .9, 7, .6), new Shot("salmon", .8, 8, .8), new Shot("tropical_fish", 1.1, 8, .8), new Shot("tadpole", .8, 8, .6), new Shot("nautilus", 1.3, 9, .4),
+		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1.4, 9, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
+		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.5, 9, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("happy_ghast", "copper_golem", "skeleton_horse", "zombie_horse", "ocelot", "zombie_villager", "wandering_trader", "glow_squid");
+	private static final Set<String> WORK = Set.of("happy_ghast", "copper_golem", "skeleton_horse", "zombie_horse", "ocelot", "zombie_villager", "wandering_trader", "glow_squid",
+		"cod", "salmon", "tropical_fish", "tadpole", "nautilus", "zombie_nautilus", "sulfur_cube", "parched", "camel_husk", "donkey", "mule", "illusioner", "giant");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -106,7 +110,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			String[][] iro = {{"axolotl", "Variant:1", "wild"}, {"axolotl", "Variant:2", "gold"}, {"axolotl", "Variant:3", "cyan"}, {"axolotl", "Variant:4", "blue"},
 				{"frog", "variant:\"minecraft:cold\"", "cold"}, {"frog", "variant:\"minecraft:warm\"", "warm"}, {"mooshroom", "Type:\"brown\"", "brown"},
 				{"copper_golem", "weather_state:\"oxidized\"", "sabi"}, {"zombie_horse", "Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}}", "kura"},
-				{"happy_ghast", "equipment:{body:{id:\"minecraft:white_harness\",count:1}}", "harness"}, {"llama", "Variant:2", "brown"}, {"llama", "Variant:3,Tame:1b,equipment:{body:{id:\"minecraft:red_carpet\",count:1}}", "carpet"}};
+				{"happy_ghast", "equipment:{body:{id:\"minecraft:white_harness\",count:1}}", "harness"}, {"salmon", "type:\"large\"", "large"}, {"salmon", "type:\"small\"", "small"}, {"tropical_fish", "Variant:917504", "small"}, {"tropical_fish", "Variant:67699456", "iro"}, {"zombie_nautilus", "variant:\"minecraft:warm\"", "warm"},
+				{"camel_husk", "equipment:{saddle:{id:\"minecraft:saddle\",count:1}}", "kura"}, {"mule", "Tame:1b,ChestedHorse:1b", "hako"}, {"nautilus", "equipment:{body:{id:\"minecraft:diamond_nautilus_armor\",count:1},saddle:{id:\"minecraft:saddle\",count:1}}", "kura"}, {"llama", "Variant:2", "brown"}, {"llama", "Variant:3,Tame:1b,equipment:{body:{id:\"minecraft:red_carpet\",count:1}}", "carpet"}};
 			for (String[] v : iro) if (!skip(shot(v[0]))) {
 				nbt = "," + v[1];
 				pose(ctx, sp, shot(v[0]), "5_" + v[2], 35, 12);
@@ -353,10 +358,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(30);
 		boolean gone = sv.computeOnServer(server -> {
 			LivingEntity e = find(server, s.id);
-			return e == null || !e.isAlive() || (s.id.equals("slime") || s.id.equals("magma_cube")) && !MegaMod.isMega(e) || e instanceof EnderDragon d && d.getHealth() <= 1;
+			return e == null || !e.isAlive() || (s.id.equals("slime") || s.id.equals("magma_cube") || s.id.equals("sulfur_cube")) && !MegaMod.isMega(e) || e instanceof EnderDragon d && d.getHealth() <= 1;
 		});
 		System.out.println("[flow] " + s.id + " 二度目 " + (gone ? "OK" : "倒れない"));
-		if (s.id.equals("slime") || s.id.equals("magma_cube")) {
+		if (s.id.equals("slime") || s.id.equals("magma_cube") || s.id.equals("sulfur_cube")) {
 			String kids = sv.computeOnServer(server -> {
 				int n = 0, m = 0;
 				for (Entity e : server.overworld().getAllEntities()) if (EntityType.getKey(e.getType()).getPath().equals(s.id)) {
@@ -385,6 +390,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			case "zombified_piglin" -> ",equipment:{mainhand:{id:\"minecraft:golden_sword\",count:1}}";
 			case "piglin_brute" -> ",IsImmuneToZombification:1b,equipment:{mainhand:{id:\"minecraft:golden_axe\",count:1}}";
 			case "bogged" -> ",equipment:{mainhand:{id:\"minecraft:bow\",count:1}}";
+			case "tropical_fish" -> ",Variant:65793"; // 大きい体、橙に白
+			case "parched" -> ",equipment:{mainhand:{id:\"minecraft:bow\",count:1}}";
+			case "salmon" -> ",type:\"medium\"";
 			case "piglin", "hoglin" -> ",IsImmuneToZombification:1b";
 			case "slime", "magma_cube" -> ",Size:3";
 			case "pillager" -> ",equipment:{mainhand:{id:\"minecraft:crossbow\",count:1}}";

@@ -61,7 +61,7 @@ const Mat = {
   /* 丸いうろこ模様：互いちがいに並び、ふちが暗く真ん中が明るい。u=横、v=たて。段差のない面に描く */
   scute(c, sz = 5) { const A = hex(c); return (u, v, w, h, f, R, s) => { const X = u - w / 2 + 50 * sz, col = Math.floor(X / sz), q = X / sz - col - .5, t = Math.abs(q) * 2, r = hash2(col, s, 3), k = (t > .72 ? -.34 : t > .4 ? -.02 : .16) + (r - .5) * .22; return [...A.map(x => Math.round(clamp(k > 0 ? x + (255 - x) * k : x * (1 + k), 0, 255))), .12]; }; },
   /* 星空：もやのような星雲に、大小の星が散る */
-  night(c, c2, e) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const q = hash2(u, v, s + 5); if (q > .965) return [255, 255, 255, e]; if (q > .935) return [150, 205, 255, e]; const n = clamp((vnoise(u / 4.5, v / 4.5, s) * .7 + vnoise(u / 2, v / 2, s + 3) * .4 - .42) * 2.4, 0, 1); return [...A.map((x, i) => Math.round(x + (B[i] - x) * n)), e]; }; },
+  night(c, c2, e) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const q = hash2(u, v, s + 5); if (q > .986) return [255, 255, 255, e]; if (q > .97) return [150, 205, 255, e]; const n = clamp((vnoise(u / 4.5, v / 4.5, s) * .7 + vnoise(u / 2, v / 2, s + 3) * .4 - .42) * 2.4, 0, 1); return [...A.map((x, i) => Math.round(x + (B[i] - x) * n)), e]; }; },
   /* 光がにじむ単色。e=明るさ(0〜1) */
   lit(c, e) { const a = hex(c); return () => [...a, e]; },
   /* 砂けむり：粒だけを描き、すき間は抜く。k=濃さ。上のふちほど薄い */
