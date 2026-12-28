@@ -46,12 +46,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("zombified_piglin", 1.4, 7.4, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0),
 		new Shot("happy_ghast", 2.6, 20, 2), new Shot("copper_golem", 1.4, 7, 0), new Shot("skeleton_horse", 2, 11, 0), new Shot("zombie_horse", 1.6, 8.6, 0),
 		new Shot("ocelot", .8, 5, 0), new Shot("zombie_villager", 1.5, 6.8, 0), new Shot("wandering_trader", 2.3, 9.8, 0), new Shot("glow_squid", .9, 10, 3),
-		new Shot("cod", .9, 7, .6), new Shot("salmon", .8, 8, .8), new Shot("tropical_fish", 1.1, 8, .8), new Shot("tadpole", .8, 8, .6), new Shot("nautilus", 1.3, 9, .4),
-		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1.4, 9, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
-		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.5, 9, 0), new Shot("giant", 9, 40, 0)};
+		new Shot("cod", 1.2, 8.4, .6), new Shot("salmon", .8, 8, .8), new Shot("tropical_fish", 1.1, 10, .8), new Shot("tadpole", .8, 10.5, .8), new Shot("nautilus", 1.3, 9, .4),
+		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1, 5.2, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
+		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.6, 10, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("happy_ghast", "copper_golem", "skeleton_horse", "zombie_horse", "ocelot", "zombie_villager", "wandering_trader", "glow_squid",
-		"cod", "salmon", "tropical_fish", "tadpole", "nautilus", "zombie_nautilus", "sulfur_cube", "parched", "camel_husk", "donkey", "mule", "illusioner", "giant");
+	private static final Set<String> WORK = Set.of("cod", "salmon", "tropical_fish", "tadpole", "nautilus", "zombie_nautilus", "sulfur_cube", "camel_husk", "mule", "illusioner", "giant", "wandering_trader");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -419,7 +418,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand("setblock 0 " + Y + " 0 minecraft:air"); // スノーゴーレムが残した雪を消す
 		ctx.waitTicks(4);
 		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s%s}", s.id, Y + s.up, extra(s.id), nbt));
-		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
+		if (s.id.equals("ender_dragon") || s.id.contains("nautilus")) yaw += 180; // 竜は前後が逆向きに出る。オウムガイは殻を先にして泳ぐので、顔の側から撮る
 		if (mega) sv.runCommand("mega @e[type=minecraft:" + s.id + ",y=" + (Y - 5) + ",dy=60,x=-30,dx=60,z=-30,dz=60] true");
 		if (angry) sv.runOnServer(server -> ((net.minecraft.world.entity.Mob) find(server, s.id)).setAggressive(true));
 		double a = Math.toRadians(yaw), b = Math.toRadians(pitch), ty = Y + s.up + s.eye;

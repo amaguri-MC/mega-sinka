@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LlamaRenderState;
 import net.minecraft.client.renderer.entity.state.MushroomCowRenderState;
+import net.minecraft.client.renderer.entity.state.NautilusRenderState;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.entity.state.RabbitRenderState;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
@@ -51,8 +52,9 @@ public final class MegaLayer extends RenderLayer<LivingEntityRenderState, Entity
 			|| state instanceof CamelRenderState c && !c.saddle.isEmpty() || state instanceof StriderRenderState t && !t.saddle.isEmpty()
 			|| state instanceof LlamaRenderState l && (l.hasChest || !l.bodyItem.isEmpty())
 			|| state instanceof HappyGhastRenderState g && !g.bodyItem.isEmpty()
+			|| state instanceof NautilusRenderState n && !(n.saddle.isEmpty() && n.bodyArmorItem.isEmpty())
 			|| state instanceof IllagerRenderState i && i.isAggressive;
-		// 刈ったヒツジは毛の飾りが、鞍を付けたウマは背中の炎、ラクダは高い砂丘、ストライダーは頭頂の炎、じゅうたんや箱を付けたラマは背中の雲、ハーネスを付けたハッピーガストは頭の上の雲が消える。ヴィンディケーターは襲う時に、斧が背中から手に移る（竜の殻と同じ仕組み）
+		// 刈ったヒツジは毛の飾りが、鞍を付けたウマは背中の炎、ラクダは高い砂丘、ストライダーは頭頂の炎、じゅうたんや箱を付けたラマは背中の雲、ハーネスを付けたハッピーガストは頭の上の雲が消える。オウムガイは、鞍か鎧を付けると渦巻きが低くなる。ヴィンディケーターは襲う時に、斧が背中から手に移る（竜の殻と同じ仕組み）
 		MegaPose act = sheared ? MegaPose.SHORN : MegaModels.pose(state);
 		int tint = state instanceof SheepRenderState s ? s.getWoolColor() | 0xFF000000 : state instanceof PigRenderState p ? pigSkin(p)
 			: state instanceof CatRenderState c ? catFur(c)
