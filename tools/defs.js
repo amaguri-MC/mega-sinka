@@ -1199,7 +1199,7 @@ def({ id: 'evoker', entities: ['evoker'], models: ['evoker'], root: 1.16, legs: 
 def({ id: 'zombified_piglin', entities: ['zombified_piglin'], models: ['zombified_piglin'], root: 1.18, legs: ['right_leg', 12],
   parts: { head: { p: [0, -.2, -.8], s: [1.16, 1.14, 1.16] }, left_ear: { s: [1.15, 1.35, 1.4] }, right_ear: { s: [1.15, 1.1, 1.3] }, body: { s: [1.2, 1, 1.25] }, right_arm: { p: [-1.4, 0, 0], s: [1.5, 1.14, 1.5] }, left_arm: { p: [1.2, 0, 0], s: [1.2, 1.08, 1.2] }, right_leg: { p: [-.3, 0, 0], s: [1.2, 1, 1.2] }, left_leg: { p: [.3, 0, 0], s: [1.2, 1, 1.2] } },
   build(m, at) {
-    const M = ['#c27c18', '#e09a24', '#f8bc3a', '#ffdc74', '#fff2b8'].map((c, i) => Mat.lit(c, i > 2 ? .5 : .15)), mk = (o, a) => { const x = a.map(c => c.map(k => o[k])); x.hi = o[3]; return x; }, O = ['#c27c18', '#e09a24', '#f8bc3a', '#ffe694'].map(c => Mat.lit(c, .15)), F = mk(O, [[1, 1, 1, 1, 1, 2, 2, 2], [1, 1, 1, 1, 2, 2, 2, 3], [1, 1, 1, 1, 1, 1, 2, 2]]), G = mk(O, [[0, 0, 0, 0, 1, 1, 1, 2], [0, 0, 0, 0, 0, 1, 1, 1]]), ey = Mat.glow('#fff0a0'), bn = Mat.soft('#e4dcc4'), cr = Mat.soft('#8a5018');
+    const M = ['#d08e20', '#f2b234', '#ffd257', '#ffe48a', '#fff4c4'].map((c, i) => Mat.lit(c, i > 2 ? .5 : .15)), mk = (o, a) => { const x = a.map(c => c.map(k => o[k])); x.hi = o[3]; return x; }, O = ['#d08e20', '#f2b234', '#ffd257', '#fff0ae'].map(c => Mat.lit(c, .15)), F = mk(O, [[1, 1, 1, 1, 1, 2, 2, 2], [1, 1, 1, 1, 2, 2, 2, 3], [1, 1, 1, 1, 1, 1, 2, 2]]), G = mk(O, [[0, 0, 0, 0, 1, 1, 1, 2], [0, 0, 0, 0, 0, 1, 1, 1]]), ey = Mat.glow('#fff0a0'), bn = Mat.soft('#e4dcc4'), cr = Mat.soft('#8a5018');
     /* 頭：頭のてっぺんが溶けた金のかたまり。顔の右半分へ流れる */
     at('head'); knoll(m, 'head', 0, 6.6, 0, 4.9, 4.1, 2.6, O[1], 8);
     /* つむじから四方へ流れ、ふちを越えて垂れる。顔の片側だけは骨が見える */
