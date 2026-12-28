@@ -1277,20 +1277,20 @@ def({ id: 'bogged', entities: ['bogged'], models: ['bogged'], root: 1.24, legs: 
 /* ===== ハッピーガスト：天空の守り神。ぽってりした一対の翼と、耳のような羽。元の顔と体はそのまま見せ、羽は角ばった箱とドット模様で作る ===== */
 def({ id: 'happy_ghast', entities: ['happy_ghast'], models: ['happy_ghast', 'happy_ghast_harness', 'happy_ghast_ropes'], root: 1.05, legs: null, lift: 7, parts: {},
   build(m, at, shed) {
-    const wh = '#f4f4f4', bl = '#74b8e8', w = Mat.pelt(wh), b = Mat.pelt(bl), y = Mat.pelt('#f4c542'), hem = Mat.dip(wh, bl, -3), T = ['#f4f4f4', '#e6ebf0', '#d4dee8', '#c0cfde'].map(c => [Mat.pelt(c), Mat.dip(c, bl, 3)]), W = Mat.pelt('#f4f4f5'), B = Mat.pelt('#74b8e9'), D = Mat.dip('#f4f4f5', '#74b8e9', 2); [W, B, D].forEach(x => shed.add(x)); /* 耳の羽は、ハーネスを付けると消える */
+    const wh = '#fcfcfc', bl = '#86d0ff', w = Mat.pelt(wh), b = Mat.pelt(bl), y = Mat.pelt('#ffd84e'), Y = Mat.pelt('#ffd84f'), hem = Mat.dip(wh, bl, -2), T = ['#fcfcfc', '#eef2f6', '#dde6ee', '#cbd8e6'].map(c => [Mat.pelt(c), Mat.dip(c, bl, 3)]), W = Mat.pelt('#fcfcfd'), B = Mat.pelt('#86d0fe'), D = Mat.dip('#fcfcfd', '#86d0fe', 2); [W, B, D, Y].forEach(x => shed.add(x)); /* 耳の羽は、ハーネスを付けると消える */
     at('body');
     /* 背中の羽毛：ヒツジの毛のように、体より一回り大きい箱を重ねる。すそは水色 */
     m.box('body', -8.5, -5, -9, 17, 13.6, 9, hem); m.box('body', -7, -3, -10, 14, 10, 1, hem);
     /* 額のしるし */
-    m.box('body', -1, 4, 8, 2, 4, .4, y); m.box('body', -2, 5, 8, 4, 2, .41, y);
+    m.box('body', -1, 5, 8, 2, 2, .5, Y);
     /* 翼：太い羽が四枚。根元の箱、先の箱、水色の先端 */
     both(s => { const a = 'wa' + s, c = a + 'b'; m.bone(a, 'body', s * 7.2, 4.4, -7, -14, s * 16, s * -30); m.by[a].an = [sway('rz', s * 9, 1.5), sway('ry', s * 4, 1.5, .6)]; m.box(a, -3, -2, -1.5, 6, 10, 3, w); m.bone(c, a, 0, 6.4, 0, 0, 0, s * -20); m.by[c].an = [sway('rz', s * 7, 1.5, -.6)];
       [[23, 7, 0, 3, 0], [21, 7, 30, 3, .5], [17, 6, 62, 2, 1], [13, 6, 96, 2, 1.5]].forEach(([L, k, r, t, ph], i) => { const n = c + 'f' + i, h = Math.round(L * .5), g = L - h - 2, [M, N] = T[i]; m.bone(n, c, s * i * .5, -i * 1.5, -i * .7, 0, 0, s * -r); m.by[n].an = [sway('rz', s * 2, 1.5, ph)]; m.box(n, -k / 2 + .5, 0, -t / 2, k - 1, h, t, M); m.bone(n + 'q', n, 0, h - .5, 0, 0, 0, s * -9); m.by[n + 'q'].an = [sway('rx', 3, 1.5, ph - .5)]; m.box(n + 'q', -k / 2, 0, -t / 2 - .01, k, g, t + .02, N); m.box(n + 'q', -k / 2 + 1, g, -t / 2, k - 2, 2, t, b); });
-      m.box(c, -1, -2, 1.4, 2, 4, .5, y); m.box(c, -2, -1, 1.4, 4, 2, .51, y); });
+      m.box(c, -1.5, -1.5, 1.4, 3, 3, .6, y); });
     /* 耳のような羽 */
     both(s => { const n = 'er' + s; m.bone(n, 'body', s * 6.4, 7, 4.6, -16, s * 14, s * -46); m.by[n].an = [sway('rz', s * 3, 1.3), sway('rx', 2, 1.6, s * .3)]; m.box(n, -2, 0, -1, 4, 8, 2, W); m.bone(n + 'b', n, 0, 7.4, 0, -14, 0, s * 26); m.by[n + 'b'].an = [sway('rz', s * 4, 1.3, -.5)]; m.box(n + 'b', -2.5, 0, -1.01, 5, 6, 2.02, D); m.bone(n + 'c', n + 'b', 0, 5.5, 0, -8, 0, s * 26); m.by[n + 'c'].an = [sway('rz', s * 5, 1.3, -1)]; m.box(n + 'c', -1.5, 0, -1, 3, 5, 2, B); });
     /* 触手：同じ太さのまま伸び、先だけ水色 */
-    for (let i = 0; i < 9; i++) { const t = 'tentacle' + i, l = [5, 7, 4, 5, 5, 7, 8, 8, 5][i], n = 'tt' + i; at(t); m.bone(n, t, 0, -l + .5, 0, 196, 0, (i % 3 - 1) * 4); m.by[n].an = [sway('rx', 5, 1.6, i * .8)]; m.box(n, -1.5, 0, -1.5, 3, 5, 3, T[1][0]); m.bone(n + 'b', n, 0, 4.4, 0, 24); m.by[n + 'b'].an = [sway('rx', 8, 1.6, i * .8 - .7)]; m.box(n + 'b', -1.5, 0, -1.51, 3, 5, 3.02, T[1][1]); m.box(n + 'b', -1, 5, -1, 2, 1, 2, b); }
+    for (let i = 0; i < 9; i++) { const t = 'tentacle' + i, l = [5, 7, 4, 5, 5, 7, 8, 8, 5][i], n = 'tt' + i; at(t); m.bone(n, t, 0, -l + .5, 0, 196, 0, (i % 3 - 1) * 4); m.by[n].an = [sway('rx', 5, 1.6, i * .8)]; m.box(n, -1.1, -.4, -1.1, 2.2, 5.4, 2.2, T[0][0]); m.bone(n + 'b', n, 0, 4.4, 0, 24); m.by[n + 'b'].an = [sway('rx', 8, 1.6, i * .8 - .7)]; m.box(n + 'b', -1.11, 0, -1.11, 2.22, 5, 2.22, T[0][1]); m.box(n + 'b', -.6, 5, -.6, 1.2, 1, 1.2, b); }
   } });
 
 /* 稲妻：折れ曲がりながら伸び、途中で枝分かれする */

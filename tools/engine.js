@@ -65,7 +65,7 @@ const Mat = {
   /* 流れ落ちる砂：縦の筋が途切れながら続き、粒が光る。c=地、c2=明るい筋 */
   flow(c, c2) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const k = clamp(vnoise(u * 1.3, v / 7, s) * 1.5 - .3 + (hash2(u, v, s) - .5) * .5, 0, 1); return [...A.map((x, i) => Math.round(x + (B[i] - x) * Math.round(k * 5) / 5)), .15]; }; },
   /* バニラのmob風のドット：同じ色の濃淡を数段だけ使い、横長のむらと、下ほど暗い縁を付ける */
-  pelt(c) { const a = hex(c); return (u, v, w, h, f, R, s) => { const n = vnoise(u / 2.6, v / 1.3, s) + (hash2(u, v, s) - .5) * .3, k = (n > .72 ? .06 : n > .42 ? 0 : n > .25 ? -.06 : -.13) - (v === h - 1 && h > 3 ? .08 : 0); return [...a.map(x => Math.round(clamp(x * (1 + k), 0, 255))), 0]; }; },
+  pelt(c) { const a = hex(c); return (u, v, w, h, f, R, s) => { const n = vnoise(u / 2.6, v / 1.3, s) + (hash2(u, v, s) - .5) * .3, k = (n > .7 ? .04 : n > .32 ? 0 : n > .18 ? -.04 : -.08) - (v === h - 1 && h > 3 ? .06 : 0); return [...a.map(x => Math.round(clamp(x * (1 + k), 0, 255))), 0]; }; },
   /* pelt の先を別の色で染める。n>0 は上から n 段、n<0 は下から。境目はドットのぎざぎざ */
   dip(c, c2, n) { const A = Mat.pelt(c), B = Mat.pelt(c2), q = Math.abs(n); return (u, v, w, h, f, R, s) => { const e = q + [1, 0, 0, 1, 2, 1, 0][(u + s) % 7 | 0], on = f === 't' ? n > 0 : f === 'd' ? n < 0 : n > 0 ? v < e : h - 1 - v < e; return (on ? B : A)(u, v, w, h, f, R, s); }; },
   /* 光がにじむ単色。e=明るさ(0〜1) */
