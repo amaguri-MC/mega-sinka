@@ -13,10 +13,10 @@ for (const d of D) {
   const m = new Model(d.id); m.by.root.part = 'root'; const seen = new Set(['root']);
   m.bone = function (n, p, x, y, z, rx = 0, ry = 0, rz = 0) { if (this.by[n]) throw Error(d.id + ': 骨の名前が重複 ' + n); Model.prototype.bone.call(this, n, p, x, y, z, rx, ry, rz); return this.by[n]; };
   const at = n => { if (!seen.has(n)) { seen.add(n); m.bone(n, null, 0, 0, 0); m.by[n].part = n; } return n; };
-  /* d.shed に入れた材質の箱は、竜の殻がはがれると消える（tag 1）。only に入れた材質は、はがれた後だけ出る（tag 2）。shed と tint の両方なら tag 4。tint に入れた材質には、描く時に肌の色が掛かる（tag 3） */
-  const box0 = m.box, shed = new Set(), only = new Set(), tint = new Set();
-  m.box = function (b, x, y, z, w, h, dd, mat, ...o) { const t = shed.has(mat) ? tint.has(mat) ? 4 : 1 : only.has(mat) ? 2 : tint.has(mat) ? 3 : 0; if (t) { const n = b + '#' + t; if (!this.by[n]) { Model.prototype.bone.call(this, n, b, 0, 0, 0); this.by[n].tag = t; } b = n; } return box0.call(this, b, x, y, z, w, h, dd, mat, ...o); };
-  d.build(m, at, shed, only, tint);
+  /* d.shed に入れた材質の箱は、竜の殻がはがれると消える（tag 1）。only に入れた材質は、はがれた後だけ出る（tag 2）。shed と tint の両方なら tag 4。tint に入れた材質には、描く時に肌の色が掛かる（tag 3）。影なしの面には自動で色が掛かるので、掛けたくない材質は raw に入れる（tag 5） */
+  const box0 = m.box, shed = new Set(), only = new Set(), tint = new Set(), raw = new Set();
+  m.box = function (b, x, y, z, w, h, dd, mat, ...o) { const t = shed.has(mat) ? tint.has(mat) ? 4 : 1 : only.has(mat) ? 2 : tint.has(mat) ? 3 : raw.has(mat) ? 5 : 0; if (t) { const n = b + '#' + t; if (!this.by[n]) { Model.prototype.bone.call(this, n, b, 0, 0, 0); this.by[n].tag = t; } b = n; } return box0.call(this, b, x, y, z, w, h, dd, mat, ...o); };
+  d.build(m, at, shed, only, tint, raw);
   const g = bake(m), out = []; const w = { b: v => out.push(Buffer.from([v])), i: v => { const b = Buffer.alloc(4); b.writeInt32BE(v); out.push(b); }, f: v => { const b = Buffer.alloc(4); b.writeFloatBE(v); out.push(b); }, s: v => { const b = Buffer.from(v, 'utf8'), l = Buffer.alloc(2); l.writeUInt16BE(b.length); out.push(l, b); } };
   const list = a => { w.i(a.length); a.forEach(w.s); };
   w.i(0x4d454741); list(d.entities); list(d.models); w.f(d.root); w.f(d.lift || 0); w.s(d.legs ? d.legs[0] : ''); w.f(d.legs ? d.legs[1] : 0);

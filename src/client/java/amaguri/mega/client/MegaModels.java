@@ -28,6 +28,9 @@ public final class MegaModels {
 	/** 技・歩き・首の向きなど、描く瞬間の動き。 */
 	public static final RenderStateDataKey<MegaPose> POSE = RenderStateDataKey.create(() -> "mega3c:pose");
 
+	/** モデルの根元が一段深い種類。ヴェックスも同じ作りだが、変形なしの見た目で確定しているので入れない。 */
+	private static final java.util.Set<String> INNER_ROOT = java.util.Set.of("frog", "allay");
+
 	private MegaModels() {}
 
 	public static void load() {
@@ -59,6 +62,8 @@ public final class MegaModels {
 		if (!where.model().getNamespace().equals("minecraft")) return;
 		MegaModel m = BY_MODEL.get(where.model().getPath());
 		if (m == null) return;
+		// カエルとアレイは、一段内側の "root" を根元として動く
+		if (INNER_ROOT.contains(where.model().getPath()) && ((ModelPartChildren) (Object) root).mega3c$children().get("root") instanceof ModelPart inner) root = inner;
 		List<ModelPart> changing = new ArrayList<>();
 		Map<ModelPart, PartPose> mega = new HashMap<>();
 		boolean main = where.layer().equals("main");

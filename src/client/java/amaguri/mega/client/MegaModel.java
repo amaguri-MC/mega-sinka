@@ -167,7 +167,7 @@ public final class MegaModel {
 			int l = q[i] == 1 ? FULL_BRIGHT : light;
 			for (int k = i + 4; k < i + 24; k += 5) {
 				VertexConsumer v = out.addVertex(pose, q[k] / 16f, q[k + 1] / 16f, q[k + 2] / 16f)
-					.setColor(q[i] == 2 || b.tag >= 3 ? tint : -1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
+					.setColor(b.tag != 5 && (q[i] == 2 || b.tag >= 3) ? tint : -1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
 				// 光る面(1)と影なしの面(2)は向きで暗くならないように、いつも真上を向いた面として塗る
 				if (q[i] > 0) v.setNormal(0, 1, 0);
 				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
