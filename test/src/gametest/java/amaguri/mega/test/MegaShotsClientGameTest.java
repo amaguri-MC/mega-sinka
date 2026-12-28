@@ -41,16 +41,18 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("squid", .8, 10, 3), new Shot("dolphin", .8, 7, .6), new Shot("parrot", 1.1, 6, 0), new Shot("bat", .5, 7.6, 1),
 		new Shot("panda", 1.7, 9.5, 0), new Shot("polar_bear", 1.7, 9.5, 0), new Shot("camel", 2.1, 10, 0), new Shot("strider", 1.7, 9.5, 0),
 		new Shot("axolotl", .8, 6.2, 0), new Shot("frog", .85, 5.4, 0), new Shot("allay", .9, 7, .8), new Shot("mooshroom", 1.6, 9, 0),
-		new Shot("llama", 1.5, 8.4, 0), new Shot("sniffer", 1.8, 12, 0), new Shot("armadillo", 1.1, 6.6, 0), new Shot("pufferfish", .9, 8.4, .9)};
+		new Shot("llama", 1.5, 8.4, 0), new Shot("sniffer", 1.8, 12, 0), new Shot("armadillo", 1.1, 6.6, 0), new Shot("pufferfish", .9, 8.4, .9),
+		new Shot("breeze", 1.7, 9.5, 0), new Shot("creaking", 2.6, 12.5, 0), new Shot("vindicator", 1.6, 8, 0), new Shot("evoker", 1.4, 7.4, 0),
+		new Shot("zombified_piglin", 1.4, 6.8, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("breeze", "creaking", "vindicator", "evoker", "zombified_piglin", "piglin_brute", "zoglin", "bogged");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
 	}
 	private static final int Y = 200;
 	private static String nbt = "";
-	private static boolean mega;
+	private static boolean mega, angry;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -105,6 +107,12 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			for (String[] v : iro) if (!skip(shot(v[0]))) {
 				nbt = "," + v[1];
 				pose(ctx, sp, shot(v[0]), "5_" + v[2], 35, 12);
+			}
+			if (!skip(shot("vindicator"))) for (int v : new int[] {35, 0, 88}) {
+				nbt = "";
+				angry = true;
+				pose(ctx, sp, shot("vindicator"), "5_osou" + v, v, 10);
+				angry = false;
 			}
 			for (String k : new String[] {"camel", "strider"}) if (!skip(shot(k))) {
 				nbt = ",equipment:{saddle:{id:\"minecraft:saddle\",count:1}}";
@@ -370,6 +378,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 	/** 撮影と流れテストが毎回同じになるように決めておく中身。 */
 	private static String extra(String id) {
 		return switch (id) {
+			case "vindicator" -> ",equipment:{mainhand:{id:\"minecraft:iron_axe\",count:1}}";
+			case "zombified_piglin" -> ",equipment:{mainhand:{id:\"minecraft:golden_sword\",count:1}}";
+			case "piglin_brute" -> ",IsImmuneToZombification:1b,equipment:{mainhand:{id:\"minecraft:golden_axe\",count:1}}";
+			case "bogged" -> ",equipment:{mainhand:{id:\"minecraft:bow\",count:1}}";
 			case "piglin", "hoglin" -> ",IsImmuneToZombification:1b";
 			case "slime", "magma_cube" -> ",Size:3";
 			case "pillager" -> ",equipment:{mainhand:{id:\"minecraft:crossbow\",count:1}}";
@@ -398,6 +410,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand(String.format(Locale.ROOT, "summon minecraft:%s 0 %.2f 0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[0f,0f]%s%s}", s.id, Y + s.up, extra(s.id), nbt));
 		if (s.id.equals("ender_dragon")) yaw += 180; // 竜だけ前後が逆向きに出る
 		if (mega) sv.runCommand("mega @e[type=minecraft:" + s.id + ",y=" + (Y - 5) + ",dy=60,x=-30,dx=60,z=-30,dz=60] true");
+		if (angry) sv.runOnServer(server -> ((net.minecraft.world.entity.Mob) find(server, s.id)).setAggressive(true));
 		double a = Math.toRadians(yaw), b = Math.toRadians(pitch), ty = Y + s.up + s.eye;
 		// tp は足の位置なので、目の高さ 1.62 を引く。向きは目からの角度で指定する
 		double cx = Math.sin(a) * Math.cos(b) * s.dist, cz = Math.cos(a) * Math.cos(b) * s.dist, cy = ty + Math.sin(b) * s.dist;

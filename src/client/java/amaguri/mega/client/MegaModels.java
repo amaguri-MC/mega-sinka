@@ -29,7 +29,7 @@ public final class MegaModels {
 	public static final RenderStateDataKey<MegaPose> POSE = RenderStateDataKey.create(() -> "mega3c:pose");
 
 	/** モデルの根元が一段深い種類。ヴェックスも同じ作りだが、変形なしの見た目で確定しているので入れない。 */
-	private static final java.util.Set<String> INNER_ROOT = java.util.Set.of("frog", "allay");
+	private static final java.util.Set<String> INNER_ROOT = java.util.Set.of("frog", "allay", "creaking");
 
 	private MegaModels() {}
 
@@ -62,7 +62,8 @@ public final class MegaModels {
 		if (!where.model().getNamespace().equals("minecraft")) return;
 		MegaModel m = BY_MODEL.get(where.model().getPath());
 		if (m == null) return;
-		// カエルとアレイは、一段内側の "root" を根元として動く
+		// カエルとアレイは、一段内側の "root" を根元として動く。どちらを根元にする種類でも効くように、外側にも控えておく
+		ModelPart outer = root;
 		if (INNER_ROOT.contains(where.model().getPath()) && ((ModelPartChildren) (Object) root).mega3c$children().get("root") instanceof ModelPart inner) root = inner;
 		List<ModelPart> changing = new ArrayList<>();
 		Map<ModelPart, PartPose> mega = new HashMap<>();
@@ -100,6 +101,7 @@ public final class MegaModels {
 			changing.add(e.getKey());
 		}
 		((ModelPartChildren) (Object) root).mega3c$changing(changing);
+		if (outer != root) ((ModelPartChildren) (Object) outer).mega3c$changing(changing);
 	}
 
 	/** 同じモデルを普通のmobとメガ形態で使い回すので、姿勢を決める直前に描く相手に合わせる。 */

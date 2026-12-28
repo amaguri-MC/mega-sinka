@@ -59,4 +59,12 @@ llama
 sniffer
 armadillo
 pufferfish
+breeze
+creaking
+vindicator
+evoker
+zombified_piglin
+piglin_brute
+zoglin
+bogged
 ender_dragon
