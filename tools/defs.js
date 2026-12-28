@@ -1083,7 +1083,7 @@ def({ id: 'armadillo', entities: ['armadillo'], models: ['armadillo'], root: 1.6
     const a1 = Mat.soft('#a4604c'), a2 = Mat.soft('#bd7a60'), a3 = Mat.soft('#d49a7c'), a4 = Mat.soft('#ecc4a4'), a0 = Mat.soft('#7c4438'), cl = Mat.horn('#e8d8bc');
     /* 渦：首のうしろから背をおおい、おしりで立ち上がって、内へ内へと巻く。幅も厚みも先ほど細い */
     const sc = ['#a86450', '#b4705a', '#c07c64', '#cc8a70', '#d89a7e', '#e2ac90'].map(c => Mat.scute(c, 2.6)), e0 = Mat.lit('#8a5042', .15), e1 = Mat.lit('#a0604e', .15);
-    at('body'); let p = 'body'; const N = 54, LL = []; for (let i = 0; i < N; i++) { const flat = i < 7, u = flat ? 0 : (i - 7) / (N - 8), L = flat ? 1.75 : 1.5 * Math.pow(1 - u, .62) + .5, w = 10 * Math.pow(1 - u, .45) + 2.4, t = 2.5 * Math.pow(1 - u, .8) + .8, n = 'sp' + i; LL.push(L); m.bone(n, p, ...(i ? [0, LL[i - 1] - .06, 0] : [0, 6.6, 10.2]), i ? (flat ? 1.6 : 13 + u * 11) : -90, 0, 0); if (i > 9) m.by[n].an = [sway('rx', .1, 1.2, i * -.1)];
+    at('body'); let p = 'body'; const N = 54, LL = []; for (let i = 0; i < N; i++) { const flat = i < 7, u = flat ? 0 : (i - 7) / (N - 8), L = flat ? 1.75 : 1.26 * Math.pow(1 - u, .62) + .46, w = 10 * Math.pow(1 - u, .45) + 2.4, t = 2.5 * Math.pow(1 - u, .8) + .8, n = 'sp' + i; LL.push(L); m.bone(n, p, ...(i ? [0, LL[i - 1] - .06, 0] : [0, 6.6, 10.2]), i ? (flat ? 1.6 : 13 + u * 11) : -90, 0, 0); if (i > 9) m.by[n].an = [sway('rx', .1, 1.2, i * -.1)];
       /* 断面は丸いかまぼこ形（外側 -Z と内側 +Z の両方へふくらむ）。継ぎ目が出ないように次の節へ深く重ねる */
       const M = sc[Math.min(5, Math.floor(u * 4.2) + (i % 4 === 3 ? 1 : 0))], O = L + .75; [[1, .46], [.92, .7], [.78, .88], [.56, 1]].forEach(([kw, kt], q) => m.box(n, -w * kw / 2, 0, -t * kt / 2, w * kw, O, t * kt, q ? M : i % 4 === 3 ? e1 : e0)); p = n; }
     /* わき：帯の続きが、うろこのように重なって下りる */
