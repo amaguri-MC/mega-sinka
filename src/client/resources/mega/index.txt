@@ -67,4 +67,12 @@ zombified_piglin
 piglin_brute
 zoglin
 bogged
+happy_ghast
+copper_golem
+skeleton_horse
+zombie_horse
+ocelot
+zombie_villager
+wandering_trader
+glow_squid
 ender_dragon

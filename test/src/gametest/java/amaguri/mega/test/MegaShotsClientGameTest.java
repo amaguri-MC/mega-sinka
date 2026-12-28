@@ -43,9 +43,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("axolotl", .8, 6.2, 0), new Shot("frog", .85, 5.4, 0), new Shot("allay", .9, 7, .8), new Shot("mooshroom", 1.6, 9, 0),
 		new Shot("llama", 1.5, 8.4, 0), new Shot("sniffer", 1.8, 12, 0), new Shot("armadillo", 1.1, 6.6, 0), new Shot("pufferfish", .9, 8.4, .9),
 		new Shot("breeze", 1.8, 9.5, 0), new Shot("creaking", 2.7, 12.5, 0), new Shot("vindicator", 1.8, 8.6, 0), new Shot("evoker", 1.4, 7.4, 0),
-		new Shot("zombified_piglin", 1.4, 7.4, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0)};
+		new Shot("zombified_piglin", 1.4, 7.4, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0),
+		new Shot("happy_ghast", 2.6, 20, 2), new Shot("copper_golem", 1.4, 7, 0), new Shot("skeleton_horse", 2, 11, 0), new Shot("zombie_horse", 1.6, 8.6, 0),
+		new Shot("ocelot", .8, 5, 0), new Shot("zombie_villager", 1.5, 6.8, 0), new Shot("wandering_trader", 2.3, 9.8, 0), new Shot("glow_squid", .9, 10, 3)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("happy_ghast", "copper_golem", "skeleton_horse", "zombie_horse", "ocelot", "zombie_villager", "wandering_trader", "glow_squid");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -103,7 +105,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			}
 			String[][] iro = {{"axolotl", "Variant:1", "wild"}, {"axolotl", "Variant:2", "gold"}, {"axolotl", "Variant:3", "cyan"}, {"axolotl", "Variant:4", "blue"},
 				{"frog", "variant:\"minecraft:cold\"", "cold"}, {"frog", "variant:\"minecraft:warm\"", "warm"}, {"mooshroom", "Type:\"brown\"", "brown"},
-				{"llama", "Variant:2", "brown"}, {"llama", "Variant:3,Tame:1b,equipment:{body:{id:\"minecraft:red_carpet\",count:1}}", "carpet"}};
+				{"copper_golem", "weather_state:\"oxidized\"", "sabi"}, {"zombie_horse", "Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}}", "kura"},
+				{"happy_ghast", "equipment:{body:{id:\"minecraft:white_harness\",count:1}}", "harness"}, {"llama", "Variant:2", "brown"}, {"llama", "Variant:3,Tame:1b,equipment:{body:{id:\"minecraft:red_carpet\",count:1}}", "carpet"}};
 			for (String[] v : iro) if (!skip(shot(v[0]))) {
 				nbt = "," + v[1];
 				pose(ctx, sp, shot(v[0]), "5_" + v[2], 35, 12);
