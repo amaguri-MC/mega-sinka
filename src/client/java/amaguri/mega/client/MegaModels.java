@@ -67,7 +67,7 @@ public final class MegaModels {
 		if (INNER_ROOT.contains(where.model().getPath()) && ((ModelPartChildren) (Object) root).mega3c$children().get("root") instanceof ModelPart inner) root = inner;
 		List<ModelPart> changing = new ArrayList<>();
 		Map<ModelPart, PartPose> mega = new HashMap<>();
-		boolean main = where.layer().equals("main");
+		boolean main = where.layer().equals("main") && !where.model().getPath().endsWith("_armor");
 		for (MegaModel.Tweak t : m.tweaks) {
 			// "main:部位" は本体のモデルだけに効く（スライムの外側の体は、中身と同じ名前の部位を持つため）
 			boolean only = t.part().startsWith("main:");
