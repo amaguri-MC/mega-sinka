@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityRendererMixin {
 	@Inject(method = "getBoundingBoxForCulling(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/phys/AABB;", at = @At("RETURN"), cancellable = true)
 	private void mega3c$wider(LivingEntity e, CallbackInfoReturnable<AABB> cir) {
-		if (MegaMod.isMega(e) && MegaModels.forEntity(EntityType.getKey(e.getType())) != null) cir.setReturnValue(cir.getReturnValue().inflate(1.5));
+		if (MegaMod.isMega(e) && MegaModels.forEntity(EntityType.getKey(e.getType())) != null) cir.setReturnValue(cir.getReturnValue().inflate(1.5 + e.getBbWidth()));
 	}
 
 	/** メガ形態の魚は、陸に上がっても横倒しにならず、泳ぐ姿のままにする（大きなひれが地面にめり込まないように）。 */

@@ -44,13 +44,13 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("llama", 1.5, 8.4, 0), new Shot("sniffer", 1.8, 12, 0), new Shot("armadillo", 1.1, 6.6, 0), new Shot("pufferfish", .9, 8.4, .9),
 		new Shot("breeze", 1.8, 9.5, 0), new Shot("creaking", 2.7, 12.5, 0), new Shot("vindicator", 1.8, 8.6, 0), new Shot("evoker", 1.4, 7.4, 0),
 		new Shot("zombified_piglin", 1.4, 7.4, 0), new Shot("piglin_brute", 1.6, 7.6, 0), new Shot("zoglin", 1.3, 9, 0), new Shot("bogged", 1.6, 7.8, 0),
-		new Shot("happy_ghast", 2.6, 20, 2), new Shot("copper_golem", 1.4, 7, 0), new Shot("skeleton_horse", 2, 11, 0), new Shot("zombie_horse", 1.6, 8.6, 0),
+		new Shot("happy_ghast", 2.8, 27, 3), new Shot("copper_golem", 1.4, 7, 0), new Shot("skeleton_horse", 2, 11, 0), new Shot("zombie_horse", 1.6, 8.6, 0),
 		new Shot("ocelot", .8, 5, 0), new Shot("zombie_villager", 1.5, 6.8, 0), new Shot("wandering_trader", 2.3, 9.8, 0), new Shot("glow_squid", .9, 10, 3),
 		new Shot("cod", 1.2, 8.4, .6), new Shot("salmon", .8, 8, .8), new Shot("tropical_fish", 1.1, 10, .8), new Shot("tadpole", .8, 10.5, .8), new Shot("nautilus", 1.3, 9, .4),
 		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1, 5.2, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
 		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.6, 10, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("happy_ghast");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
