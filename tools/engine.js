@@ -58,6 +58,8 @@ const Mat = {
   /* 無地：継ぎ目を見せたくない細かい節に使う */
   /* なめらかな飛膜：後ろのふちが弧を描く。c=付け根、c2=ふち */
   web(c, c2, seg) { const A = hex(c), B = hex(c2); return (u, v, w, h, f, R, s) => { const p = (u + .5) / w * seg, q = p - Math.floor(p), cut = Math.sin(q * Math.PI) * h * .2; if (v < cut) return null; const k = Math.round(clamp((v - cut) / (h - cut), 0, 1) * 10) / 10, n = 1 + (vnoise(u / 3, v / 3, s) - .5) * .1; return [...A.map((x, i) => Math.round(clamp((B[i] + (x - B[i]) * Math.pow(k, .7)) * n, 0, 255))), .12]; }; },
+  /* 丸いうろこ模様：互いちがいに並び、ふちが暗く真ん中が明るい。u=横、v=たて。段差のない面に描く */
+  scute(c, sz = 5) { const A = hex(c); return (u, v, w, h, f, R, s) => { const X = u - w / 2 + 50 * sz, col = Math.floor(X / sz), q = X / sz - col - .5, t = Math.abs(q) * 2, r = hash2(col, s, 3), k = (t > .72 ? -.34 : t > .4 ? -.02 : .16) + (r - .5) * .22; return [...A.map(x => Math.round(clamp(k > 0 ? x + (255 - x) * k : x * (1 + k), 0, 255))), .12]; }; },
   /* 光がにじむ単色。e=明るさ(0〜1) */
   lit(c, e) { const a = hex(c); return () => [...a, e]; },
   /* 砂けむり：粒だけを描き、すき間は抜く。k=濃さ。上のふちほど薄い */
