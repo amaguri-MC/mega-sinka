@@ -161,13 +161,13 @@ public final class MegaModel {
 		}
 		if (size != 1) ps.scale(size, size, size);
 		PoseStack.Pose pose = ps.last();
-		boolean skip = b.tag == 1 && act.shed() || b.tag == 2 && !act.shed();
+		boolean skip = (b.tag == 1 || b.tag == 4) && act.shed() || b.tag == 2 && !act.shed();
 		float[] q = skip ? NO_QUADS : b.quads;
 		for (int i = 0; i < q.length; i += 24) {
 			int l = q[i] == 1 ? FULL_BRIGHT : light;
 			for (int k = i + 4; k < i + 24; k += 5) {
 				VertexConsumer v = out.addVertex(pose, q[k] / 16f, q[k + 1] / 16f, q[k + 2] / 16f)
-					.setColor(q[i] == 2 || b.tag == 3 ? tint : -1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
+					.setColor(q[i] == 2 || b.tag >= 3 ? tint : -1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay).setLight(l);
 				// 光る面(1)と影なしの面(2)は向きで暗くならないように、いつも真上を向いた面として塗る
 				if (q[i] > 0) v.setNormal(0, 1, 0);
 				else v.setNormal(pose, q[i + 1], q[i + 2], q[i + 3]);
