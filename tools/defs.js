@@ -968,21 +968,19 @@ def({ id: 'axolotl', entities: ['axolotl'], models: ['axolotl'], root: 1.6, legs
   } });
 
 /* ===== カエル：のどの袋が風船のようにふくらむ ===== */
-def({ id: 'frog', entities: ['frog'], models: ['frog'], root: 1.9, legs: ['left_leg', 3],
-  parts: { body: { p: [0, -5, 0], r: [-20, 0, 0], s: [1.08, 1.05, 1] }, left_leg: { p: [.6, -5, 0], s: [1.6, 2.67, 1.6] }, right_leg: { p: [-.6, -5, 0], s: [1.6, 2.67, 1.6] }, left_arm: { p: [.8, .4, .6], r: [20, 0, 0], s: [1.35, 3.1, 1.35] }, right_arm: { p: [-.8, .4, .6], r: [20, 0, 0], s: [1.35, 3.1, 1.35] }, left_eye: { p: [.6, -.6, 0], s: [1.45, 1.45, 1.45] }, right_eye: { p: [-.6, -.6, 0], s: [1.45, 1.45, 1.45] } },
+def({ id: 'frog', entities: ['frog'], models: ['frog'], root: 1.5, lift: .5, legs: ['left_leg', 3],
+  parts: { body: { p: [0, -5, 0], r: [-20, 0, 0], s: [1.08, 1.05, 1] }, left_leg: { p: [.6, -5, 0], s: [1.4, 2.67, 1.9] }, right_leg: { p: [-.6, -5, 0], s: [1.4, 2.67, 1.9] }, left_arm: { p: [1, .2, .6], r: [20, 0, 0], s: [1.15, 3, 1.15] }, right_arm: { p: [-1, .2, .6], r: [20, 0, 0], s: [1.15, 3, 1.15] }, left_eye: { p: [1, -.4, 0], s: [1.45, 1.45, 1.45] }, right_eye: { p: [-1, -.4, 0], s: [1.45, 1.45, 1.45] } },
   build(m, at, shed, only, tint, raw) {
     const sac = ['#c89868', '#dcb482', '#ecce9e', '#f8e2b8', '#fff2d4'].map(c => { const x = Mat.lit(c, .15); raw.add(x); return x; }), sv = Mat.soft('#dcb482'), sk = Mat.soft('#f0f0f0'), s2 = Mat.soft('#bcbcbc'), s3 = Mat.soft('#8e8e8e'), hi = Mat.lit('#ffffff', .6); [sk, s2, s3].forEach(x => tint.add(x));
     /* のど：体と同じくらいの丸い袋。息に合わせて大きくなる */
     at('body'); m.bone('sc', 'body', 0, -2.4, 5.6, 20); m.by.sc.an = [sway('sx', .07, 1.8), sway('sy', .07, 1.8), sway('sz', .09, 1.8)]; blob(m, 'sb', 'sc', [0, -.7, 1], 4.6, sac, null, 0); m.by.sb.an = []; m.box('sb', 1.2, 2, 3.5, 1.3, 1, .5, hi); m.box('sb', 2.6, 1.1, 3.2, .6, .6, .5, hi);
-    /* 袋をささえる皮のひだ：あごの両わきから袋へ回りこむ */
-    both(s => { for (let i = 0; i < 3; i++) chain(m, 'fo' + s + i, 'body', [s * 3.3, .2 - i * 1.1, 5.8 - i * .8], [96 + i * 10, s * 14, 0], [[1.8, 1.3], [1.7, 1, 0, s * 18], [1.5, .6, 0, s * 26]], [sk, s2, sv]); });
     /* 背中のいぼ：大小まぜて。頭から背へ続く */
     at('head'); [[-1.6, 1.9, 4.6, .8], [1.4, 1.9, 5, .65], [0, 2, 2.6, .95], [-2.6, 1.8, 1, .8], [2.7, 1.8, .4, .9], [.6, 2, -.4, .7]].forEach(([x, y, z, r], i) => blob(m, 'hw' + i, 'head', [x, y, z], r, [s3, s2, sk], null, i));
     at('body'); both(s => [[3.6, 1.2, 2.4, .9], [3.7, .4, -.4, .7], [3.5, 1.4, 4.4, .65]].forEach(([x, y, z, r], i) => blob(m, 'bw' + s + i, 'body', [s * x, y, z], r, [s3, s2, sk], null, i + s)));
     /* まぶた：大きな目の上にかぶさる */
-    both(s => { const e = side(s) + '_eye'; at(e); m.box(e, -1.8, .75, -1.8, 3.6, .7, 3.4, sk); m.box(e, -1.4, 1.3, -1.5, 2.8, .4, 2.6, s2); });
+    both(s => { const e = side(s) + '_eye'; at(e); m.box(e, -1.6, .7, -1.6, 3.2, .45, 3.3, sk); m.box(e, -1.1, 1.05, -1.1, 2.2, .35, 2.2, s2); });
     /* 太ももと、指先の吸盤 */
-    both(s => { const l = side(s) + '_leg'; at(l); m.bone('th' + s, l, s * .9, -.7, -.4, -24, 0, s * -8); m.box('th' + s, -1.2, -.9, -2, 2.4, 1.5, 3.8, sk); m.box('th' + s, -1.35, -.6, -1.4, 2.7, .9, 2.6, s2); const f = side(s) + '_foot', h = side(s) + '_hand'; at(f); [[-2.4, 3], [0, 3.6], [2.4, 3]].forEach(([x, z]) => m.box(f, x - .5, 0, z - .5, 1, .32, 1, s2)); at(h); [[-2.4, 2.6], [0, 3.3], [2.4, 2.6]].forEach(([x, z]) => m.box(h, x - .5, 0, z - .5, 1, .32, 1, s2)); });
+    both(s => { const l = side(s) + '_leg'; at(l); const f = side(s) + '_foot', h = side(s) + '_hand'; at(f); [[-2.4, 3], [0, 3.6], [2.4, 3]].forEach(([x, z]) => m.box(f, x - .5, 0, z - .5, 1, .16, 1, s2)); at(h); [[-2.4, 2.6], [0, 3.3], [2.4, 2.6]].forEach(([x, z]) => m.box(h, x - .5, 0, z - .5, 1, .16, 1, s2)); });
   } });
 
 /* ===== アレイ：光の羽が何枚も重なって広がる ===== */
