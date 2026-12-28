@@ -51,4 +51,12 @@ panda
 polar_bear
 camel
 strider
+axolotl
+frog
+allay
+mooshroom
+llama
+sniffer
+armadillo
+pufferfish
 ender_dragon

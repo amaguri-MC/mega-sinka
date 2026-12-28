@@ -39,9 +39,11 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("drowned", 1.4, 6.4, 0), new Shot("husk", 1.4, 6.8, 0), new Shot("stray", 1.4, 7.4, 0), new Shot("cave_spider", .7, 5.8, 0),
 		new Shot("fox", 1, 6.8, 0), new Shot("goat", 1.2, 7.4, 0), new Shot("rabbit", .7, 5, 0), new Shot("turtle", 1.1, 7.6, 0),
 		new Shot("squid", .8, 10, 3), new Shot("dolphin", .8, 7, .6), new Shot("parrot", 1.1, 6, 0), new Shot("bat", .5, 7.6, 1),
-		new Shot("panda", 1.7, 9.5, 0), new Shot("polar_bear", 1.7, 9.5, 0), new Shot("camel", 2.1, 10, 0), new Shot("strider", 1.7, 9.5, 0)};
+		new Shot("panda", 1.7, 9.5, 0), new Shot("polar_bear", 1.7, 9.5, 0), new Shot("camel", 2.1, 10, 0), new Shot("strider", 1.7, 9.5, 0),
+		new Shot("axolotl", .8, 6.2, 0), new Shot("frog", .8, 4.8, 0), new Shot("allay", .6, 5.6, .8), new Shot("mooshroom", 1.6, 9, 0),
+		new Shot("llama", 1.5, 8.4, 0), new Shot("sniffer", 1.8, 12, 0), new Shot("armadillo", .9, 5.6, 0), new Shot("pufferfish", .8, 7.4, .9)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("axolotl", "frog", "allay", "mooshroom", "llama", "sniffer", "armadillo", "pufferfish");
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -96,6 +98,13 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			if (!skip(shot("rabbit"))) for (int c : new int[] {0, 1, 2, 4}) {
 				nbt = ",RabbitType:" + c;
 				pose(ctx, sp, shot("rabbit"), "5_iro" + c, 35, 12);
+			}
+			String[][] iro = {{"axolotl", "Variant:1", "wild"}, {"axolotl", "Variant:2", "gold"}, {"axolotl", "Variant:3", "cyan"}, {"axolotl", "Variant:4", "blue"},
+				{"frog", "variant:\"minecraft:cold\"", "cold"}, {"frog", "variant:\"minecraft:warm\"", "warm"}, {"mooshroom", "Type:\"brown\"", "brown"},
+				{"llama", "Variant:2", "brown"}, {"llama", "Variant:3,Tame:1b,equipment:{body:{id:\"minecraft:red_carpet\",count:1}}", "carpet"}};
+			for (String[] v : iro) if (!skip(shot(v[0]))) {
+				nbt = "," + v[1];
+				pose(ctx, sp, shot(v[0]), "5_" + v[2], 35, 12);
 			}
 			for (String k : new String[] {"camel", "strider"}) if (!skip(shot(k))) {
 				nbt = ",equipment:{saddle:{id:\"minecraft:saddle\",count:1}}";
@@ -366,6 +375,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			case "pillager" -> ",equipment:{mainhand:{id:\"minecraft:crossbow\",count:1}}";
 			case "horse" -> ",Variant:3";
 			case "stray" -> ",equipment:{mainhand:{id:\"minecraft:bow\",count:1}}";
+			case "axolotl" -> ",Variant:0";
+			case "llama" -> ",Variant:1";
+			case "mooshroom" -> ",Type:\"red\"";
+			case "frog" -> ",variant:\"minecraft:temperate\"";
 			case "fox" -> ",Type:\"red\"";
 			default -> "";
 		};
