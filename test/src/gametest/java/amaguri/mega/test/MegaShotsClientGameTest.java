@@ -50,9 +50,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1, 5.2, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
 		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.6, 10, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of("blaze");
+	private static final Set<String> WORK = Set.of();
 	/** 技の撮影と確認だけをする（作業用）。仕上げは false。 */
-	private static final boolean SKILL_ONLY = true;
+	private static final boolean SKILL_ONLY = false;
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
