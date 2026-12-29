@@ -7,7 +7,7 @@ const crcT = [...Array(256)].map((_, n) => { for (let k = 0; k < 8; k++) n = n &
 const crc = b => { let c = ~0; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
 function png(w, h, px) { const raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) Buffer.from(px.buffer, y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1); const ch = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l, b, c]); }; const ih = Buffer.alloc(13); ih.writeUInt32BE(w); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6; return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', ih), ch('IDAT', zlib.deflateSync(raw, { level: 9 })), ch('IEND', Buffer.alloc(0))]); }
 /* arx/ary/arz/az は技の動き（発射の溜め）に、load は弾の込め具合に連動する */
-const AX = { rx: 0, ry: 1, rz: 2, y: 3, sy: 4, arx: 5, ary: 6, arz: 7, az: 8, load: 9 };
+const AX = { rx: 0, ry: 1, rz: 2, y: 3, sy: 4, arx: 5, ary: 6, arz: 7, az: 8, load: 9, punch0: 10, punch1: 11, fist0: 12, fist1: 13 };
 const index = [];
 for (const d of D) {
   const m = new Model(d.id); m.by.root.part = 'root'; const seen = new Set(['root']);

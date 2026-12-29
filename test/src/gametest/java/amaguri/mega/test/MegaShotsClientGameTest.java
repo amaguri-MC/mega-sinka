@@ -50,7 +50,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1, 5.2, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
 		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.6, 10, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("blaze");
+	/** 技の撮影と確認だけをする（作業用）。仕上げは false。 */
+	private static final boolean SKILL_ONLY = true;
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -134,6 +136,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 				pose(ctx, sp, shot("horse"), "5_kura", 35, 12);
 			}
 			nbt = "";
+			if (SKILL_ONLY) {
+				skills(ctx, sp);
+				return;
+			}
 			if (!WORK.isEmpty()) return;
 			// 子どもは元の姿のまま
 			nbt = ",IsBaby:1b,Age:-9000";
@@ -159,6 +165,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			film(ctx, sp, d, "shed", 40, 16, 23, 30, 50);
 			pose(ctx, sp, d, "7_tachi_yoko2", 88, 5);
 			film(ctx, sp, new Shot("creeper", 1.2, 5.8, 0), "shoot", 40, 24, 31, 33, 40);
+			skills(ctx, sp);
 			mega = false;
 			for (Shot s : SHOTS) flow(ctx, sp, s);
 			combat(ctx, sp);
@@ -166,6 +173,89 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			trap(ctx, sp);
 			theEnd(ctx, sp);
 		}
+	}
+
+	/** 三体の技: 撮影、当たる・避けるの確認、AIのままの戦い。 */
+	private static void skills(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+		var sv = sp.getServer();
+		mega = true;
+		nbt = "";
+		film(ctx, sp, new Shot("blaze", 1.6, 9, .4), "fist", 60, 10, 18, 24, 27, 32);
+		film(ctx, sp, new Shot("breeze", 1.8, 12, 0), "tornado", 60, 14, 24, 32, 40);
+		film(ctx, sp, new Shot("copper_golem", 1.6, 9, 0), "bolt", 60, 10, 18, 21, 33);
+		mega = false;
+		sv.runCommand("difficulty normal");
+		sv.runCommand("gamerule natural_health_regeneration false");
+		skill(ctx, sp, "blaze", "fist", 10, -1, 60, 8, 13);
+		skill(ctx, sp, "blaze", "fist", 10, 28, 60, 0, 0);
+		skill(ctx, sp, "copper_golem", "bolt", 7, -1, 60, 18, 18);
+		skill(ctx, sp, "copper_golem", "bolt", 7, 26, 60, 6, 6);
+		skill(ctx, sp, "breeze", "tornado", 8, -1, 120, 4, 8);
+		// 銅のゴーレム: 怪物は襲い、何もしていないプレイヤーは襲わず、殴られたらやり返す
+		stage(ctx, sp, "copper_golem", "", 3, Y, 3);
+		sv.runCommand("summon minecraft:zombie 0 " + Y + " 6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mato\"],equipment:{head:{id:\"minecraft:stone_button\",count:1}}}");
+		String log = "";
+		for (int i = 0; i < 14; i++) {
+			ctx.waitTicks(10);
+			if (i < 8) ctx.takeScreenshot(String.format("battle_golem_%02d", i));
+			log += " " + state(sp, "copper_golem").replaceAll(" .*", "");
+		}
+		double z = sv.computeOnServer(server -> {
+			LivingEntity e = find(server, "zombie");
+			return e == null ? -1d : (double) e.getHealth();
+		}), me = lost(sp);
+		System.out.println("[combat] ゴーレム対ゾンビ ゾンビの体力 " + z + " 自分の減り " + me + log + (z < 20 && me == 0 ? " OK" : " NG"));
+		sv.runCommand("kill @e[type=minecraft:zombie]");
+		ctx.waitTicks(20);
+		sv.runCommand("damage @e[type=minecraft:copper_golem,limit=1] 1 minecraft:player_attack by @a[limit=1]");
+		for (int i = 0; i < 20 && lost(sp) == 0; i++) {
+			ctx.waitTicks(10);
+			if (i % 5 == 4) sv.runCommand("damage @e[type=minecraft:copper_golem,limit=1] 1 minecraft:player_attack by @a[limit=1]");
+		}
+		System.out.println("[combat] ゴーレムを殴る 自分の減り " + lost(sp) + (lost(sp) >= 6 ? " OK" : " NG"));
+		for (String id : new String[] {"blaze", "breeze"}) {
+			stage(ctx, sp, id, "", 0, Y, 12);
+			sv.runCommand("tp @a 0 " + Y + " 12 180 0");
+			sv.runCommand("effect give @a minecraft:resistance infinite 4 true");
+			sv.runCommand("effect give @a minecraft:fire_resistance infinite 0 true");
+			int n = 0;
+			String last = "";
+			for (int i = 0; i < 100; i++) {
+				ctx.waitTicks(5);
+				String now = state(sp, id).replaceAll(" .*", "");
+				if (!now.equals(last) && !now.contains("none")) {
+					n++;
+					System.out.println("[battle] " + id + " " + i * 5 + " " + state(sp, id));
+				}
+				last = now;
+				if (!now.contains("none") && n <= 2) ctx.takeScreenshot(String.format("battle_%s_%03d", id, i * 5));
+			}
+			System.out.println("[combat] " + id + " 500tickで技 " + n + "回" + (n >= 2 && n <= 5 ? " OK" : " NG"));
+		}
+		sv.runCommand("effect clear @a");
+	}
+
+	private static double lost(TestSingleplayerContext sp) {
+		return sp.getServer().computeOnServer(server -> {
+			var p = server.getPlayerList().getPlayers().get(0);
+			return (double) (p.getMaxHealth() - p.getHealth());
+		});
+	}
+
+	/** step>=0 なら、その時刻に横へ6ブロック避ける。 */
+	private static void skill(ClientGameTestContext ctx, TestSingleplayerContext sp, String id, String move, double z, int step, int wait, double min, double max) {
+		var sv = sp.getServer();
+		stage(ctx, sp, id, ",NoAI:1b,Silent:1b", .01, Y, z);
+		sv.runCommand("mega move @e[type=minecraft:" + id + "] " + move);
+		double high = 0;
+		for (int i = 0; i < wait; i++) {
+			if (i == step) sv.runCommand(String.format(Locale.ROOT, "tp @a 6 %d %.1f", Y, z));
+			ctx.waitTicks(1);
+			high = Math.max(high, sv.computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getY()) - Y);
+		}
+		double lost = lost(sp);
+		boolean ok = lost >= min - .1 && lost <= max + .1 && (!move.equals("tornado") || high > 5 && high < 7);
+		System.out.println("[combat] " + id + " " + move + (step < 0 ? " 棒立ち" : " 避ける") + " 減った体力 " + lost + " 予定 " + min + "〜" + max + " 最高 " + high + (ok ? " OK" : " NG"));
 	}
 
 	/** 技を出させて、決めた時刻に撮る。 */

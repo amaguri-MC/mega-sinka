@@ -28,9 +28,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** 飛び道具。火薬玉（クリーパー）は地面で跳ねて転がり、光弾（ドラゴン）はまっすぐ飛ぶ。どちらも地形は壊さない。 */
+/** 飛び道具。火薬玉（クリーパー）は地面で跳ねて転がり、光弾（ドラゴン）と炎の拳（ブレイズ）はまっすぐ飛ぶ。どれも地形は壊さない。 */
 public final class MegaBall extends Entity {
-	public static final int MARBLE = 0, ORB = 1;
+	public static final int MARBLE = 0, ORB = 1, FIST = 2;
 	private static final double HALF = .3, GRAVITY = .04;
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(MegaBall.class, EntityDataSerializers.INT);
 	private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mega3c", "ball"));
@@ -115,7 +115,10 @@ public final class MegaBall extends Entity {
 		setPos(to.x, to.y - HALF, to.z);
 		setDeltaMovement(v);
 		if (marble) level.sendParticles(ParticleTypes.SMALL_FLAME, to.x, to.y + .3, to.z, 1, .05, .05, .05, .01);
-		else level.sendParticles(ParticleTypes.WITCH, true, false, to.x, to.y, to.z, 2, .15, .15, .15, 0);
+		else if (kind() == FIST) {
+			level.sendParticles(ParticleTypes.FLAME, true, false, to.x, to.y, to.z, 4, .3, .3, .3, .02);
+			level.sendParticles(ParticleTypes.SMOKE, to.x, to.y, to.z, 2, .2, .2, .2, .01);
+		} else level.sendParticles(ParticleTypes.WITCH, true, false, to.x, to.y, to.z, 2, .15, .15, .15, 0);
 	}
 
 	private boolean canHit(LivingEntity e) {
@@ -127,7 +130,7 @@ public final class MegaBall extends Entity {
 		LivingEntity best = null;
 		double near = Double.MAX_VALUE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(to.subtract(from)).inflate(.6), this::canHit)) {
-			var box = e.getBoundingBox().inflate(HALF);
+			var box = e.getBoundingBox().inflate(kind() == FIST ? .55 : HALF);
 			if ((box.contains(from) || box.contains(to) || box.clip(from, to).isPresent()) && e.distanceToSqr(from) < near) {
 				near = e.distanceToSqr(from);
 				best = e;
@@ -140,10 +143,12 @@ public final class MegaBall extends Entity {
 		boolean marble = kind() == MARBLE;
 		Vec3 c = position().add(0, HALF, 0);
 		double r = marble ? 1.8 : 2.2;
+		boolean fist = kind() == FIST;
 		DamageSource s = damageSources().mobProjectile(this, owner);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(r), this::canHit)) {
 			// 直撃は全部、近くで破裂した分は半分
 			if (e.hurtServer(level, s, e == direct ? damage : damage / 2)) {
+				if (fist) e.igniteForSeconds(e == direct ? 5 : 2);
 				Vec3 out = e.position().subtract(c).multiply(1, 0, 1);
 				if (out.lengthSqr() > 1e-4) {
 					out = out.normalize();
@@ -156,6 +161,11 @@ public final class MegaBall extends Entity {
 			level.sendParticles(ParticleTypes.EXPLOSION, true, false, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 			level.sendParticles(ParticleTypes.FLAME, true, false, c.x, c.y, c.z, 16, .2, .2, .2, .12);
 			level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 1.4f);
+		} else if (fist) {
+			level.sendParticles(ParticleTypes.EXPLOSION, true, false, c.x, c.y, c.z, 2, .3, .3, .3, 0);
+			level.sendParticles(ParticleTypes.FLAME, true, false, c.x, c.y, c.z, 40, .3, .3, .3, .16);
+			level.sendParticles(ParticleTypes.LAVA, true, false, c.x, c.y, c.z, 12, .4, .3, .4, 0);
+			level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 1.1f);
 		} else {
 			level.sendParticles(new DustParticleOptions(0xD23CFF, 2f), true, false, c.x, c.y, c.z, 24, .7, .7, .7, 0);
 			level.sendParticles(ParticleTypes.END_ROD, true, false, c.x, c.y, c.z, 14, .1, .1, .1, .22);

@@ -23,6 +23,17 @@ public record MegaPose(int move, float t, float walk, float phase, boolean groun
 		return -.8f * (1 - ramp(t, Moves.SHOOT_AT, Moves.SHOOT_AT + 10));
 	}
 
+	/** ブレイズの拳の前後。-1=引ききった、+1.5=打ち出した瞬間。side は 1=左、0=右。 */
+	public float punch(int side) {
+		if (move != Moves.FIST || param != side || t > Moves.FIST_AT + 2) return 0;
+		return t < 19 ? -ramp(t, 0, 15) : -1 + 2.5f * ramp(t, 19, Moves.FIST_AT);
+	}
+
+	/** 飛ばした拳は消え、少しして燃え直す。 */
+	public float fist(int side) {
+		return move != Moves.FIST || param != side || t < Moves.FIST_AT ? 1 : ramp(t, Moves.FIST_AT + 6, Moves.FIST_AT + 18);
+	}
+
 	/** 腹の玉の大きさ（0=撃った直後、1=込め終わり）。 */
 	public float loaded() {
 		return move != Moves.SHOOT || t < Moves.SHOOT_AT ? 1 : ramp(t, Moves.SHOOT_AT + 3, Moves.SHOOT_AT + 13);

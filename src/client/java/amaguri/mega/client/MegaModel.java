@@ -149,6 +149,10 @@ public final class MegaModel {
 				case 6 -> ry += a.amp * act.squeeze();
 				case 7 -> rz += a.amp * act.squeeze();
 				case 8 -> z += a.amp * act.squeeze();
+				case 10 -> z += a.amp * act.punch(0);
+				case 11 -> z += a.amp * act.punch(1);
+				case 12 -> size = act.fist(0);
+				case 13 -> size = act.fist(1);
 				default -> size = act.loaded();
 			}
 		}

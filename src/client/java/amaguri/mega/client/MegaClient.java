@@ -1,6 +1,7 @@
 package amaguri.mega.client;
 
 import amaguri.mega.MegaBall;
+import amaguri.mega.MegaTwister;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -15,6 +16,7 @@ public final class MegaClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		MegaModels.load();
 		EntityRendererRegistry.register(MegaBall.TYPE, MegaBallRenderer::new);
+		EntityRendererRegistry.register(MegaTwister.TYPE, MegaTwisterRenderer::new);
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			MegaModel m = MegaModels.forEntity(EntityType.getKey(type));
 			if (m == null) return;

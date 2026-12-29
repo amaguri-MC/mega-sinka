@@ -91,11 +91,18 @@ public final class MegaMod implements ModInitializer {
 		CreeperCannon mega3c$cannon();
 	}
 
+	/** 技を持つmob（mixin が実装する）。 */
+	public interface Skilled {
+		MegaSkill mega3c$skill();
+	}
+
 	private static final class Config {
 		/** メガ形態の最大体力は元の何倍か。 */
 		double healthMultiplier = 2.0;
 		/** クリーパーの玉の直撃ダメージ（2 = ハート1個。難易度ノーマルの時の値）。 */
 		double creeperShotDamage = 6;
+		/** ブレイズの炎の拳の直撃、銅のゴーレムの稲妻1本、ブリーズの竜巻に触れた時のダメージ。 */
+		double blazeFistDamage = 8, copperGolemBoltDamage = 6, breezeTornadoDamage = 3;
 		/** ドラゴンの地上技のダメージの倍率。 */
 		double dragonDamageMultiplier = 1;
 	}
@@ -107,6 +114,7 @@ public final class MegaMod implements ModInitializer {
 		loadConfig();
 		Moves.init();
 		MegaBall.init();
+		MegaTwister.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> !tryEvolve(e, source));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) ->
 			!at(e).hasAttached(EVOLVING) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
@@ -147,8 +155,9 @@ public final class MegaMod implements ModInitializer {
 					int id = Moves.NAMES.indexOf(StringArgumentType.getString(c, "name")), n = 0;
 					for (Entity e : EntityArgument.getEntities(c, "targets")) {
 						if (id <= 0 || !isMega(e) || !(e.level() instanceof ServerLevel level)) continue;
-						if (e instanceof EnderDragon && id != Moves.SHOOT) ((GroundDragonAi.Body) e).mega3c$ai().begin(id);
+						if (e instanceof EnderDragon && id < Moves.SHOOT) ((GroundDragonAi.Body) e).mega3c$ai().begin(id);
 						else if (e instanceof Creeper k && id == Moves.SHOOT) ((Shooter) k).mega3c$cannon().begin(level, k);
+						else if (e instanceof Mob m && MegaSkill.of(m) == id) ((Skilled) m).mega3c$skill().begin(level, m, null);
 						else continue;
 						n++;
 					}
@@ -168,6 +177,9 @@ public final class MegaMod implements ModInitializer {
 			}
 			if (!(config.healthMultiplier >= 1 && config.healthMultiplier <= 100)) config.healthMultiplier = 2.0;
 			if (!(config.creeperShotDamage >= 0 && config.creeperShotDamage <= 1000)) config.creeperShotDamage = 6;
+			if (!(config.blazeFistDamage >= 0 && config.blazeFistDamage <= 1000)) config.blazeFistDamage = 8;
+			if (!(config.copperGolemBoltDamage >= 0 && config.copperGolemBoltDamage <= 1000)) config.copperGolemBoltDamage = 6;
+			if (!(config.breezeTornadoDamage >= 0 && config.breezeTornadoDamage <= 1000)) config.breezeTornadoDamage = 3;
 			if (!(config.dragonDamageMultiplier >= 0 && config.dragonDamageMultiplier <= 100)) config.dragonDamageMultiplier = 1;
 			Files.writeString(p, gson.toJson(config));
 		} catch (IOException | JsonSyntaxException e) {
@@ -293,6 +305,18 @@ public final class MegaMod implements ModInitializer {
 
 	public static float creeperShot() {
 		return (float) config.creeperShotDamage;
+	}
+
+	public static float fistDamage() {
+		return (float) config.blazeFistDamage;
+	}
+
+	public static float boltDamage() {
+		return (float) config.copperGolemBoltDamage;
+	}
+
+	public static float twisterDamage() {
+		return (float) config.breezeTornadoDamage;
 	}
 
 	public static double dragonDamage() {

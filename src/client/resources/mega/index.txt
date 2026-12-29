@@ -3,6 +3,8 @@ skeleton
 creeper
 creeper_ball
 dragon_orb
+blaze_fist
+twister
 spider
 enderman
 witch

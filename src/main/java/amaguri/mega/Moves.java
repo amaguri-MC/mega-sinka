@@ -12,13 +12,14 @@ import net.minecraft.world.entity.Entity;
 
 /** 今出している技。種類・始まった時刻・向きの補足を1つの数に詰めて同期し、クライアントは同じ時刻から動きを再現する。 */
 public final class Moves {
-	public static final int NONE = 0, CLAW = 1, TAIL = 2, CHARGE = 3, STOMP = 4, ORBS = 5, BEAM = 6, SHED = 7, SHOOT = 8;
-	public static final List<String> NAMES = List.of("none", "claw", "tail", "charge", "stomp", "orbs", "beam", "shed", "shoot");
+	public static final int NONE = 0, CLAW = 1, TAIL = 2, CHARGE = 3, STOMP = 4, ORBS = 5, BEAM = 6, SHED = 7, SHOOT = 8, FIST = 9, BOLT = 10, TORNADO = 11;
+	public static final List<String> NAMES = List.of("none", "claw", "tail", "charge", "stomp", "orbs", "beam", "shed", "shoot", "fist", "bolt", "tornado");
 
 	/** 技の中で何かが起きる時刻（tick）。見た目と当たり判定の両方がここを使う。 */
 	public static final int CLAW_1 = 14, CLAW_2 = 26, TAIL_FROM = 16, TAIL_TICKS = 14, CHARGE_FROM = 20, CHARGE_TICKS = 24, STOMP_AT = 20,
-		ORB_FROM = 16, ORB_EVERY = 10, ORB_COUNT = 4, BEAM_FROM = 22, BEAM_TICKS = 40, SHED_AT = 22, SHOOT_AT = 30;
-	private static final int[] LENGTH = {0, 38, 40, 56, 52, 58, 74, 44, 44};
+		ORB_FROM = 16, ORB_EVERY = 10, ORB_COUNT = 4, BEAM_FROM = 22, BEAM_TICKS = 40, SHED_AT = 22, SHOOT_AT = 30,
+		FIST_AT = 26, BOLT_AT = 20, BOLT_EVERY = 12, TORNADO_AT = 20;
+	private static final int[] LENGTH = {0, 38, 40, 56, 52, 58, 74, 44, 44, 46, 52, 34};
 	/** ビームで首を振る幅（片側、度）。 */
 	public static final float BEAM_SWEEP = 36;
 
