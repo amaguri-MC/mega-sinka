@@ -86,7 +86,7 @@ public final class MegaSkill {
 	/** 銅のゴーレムの相手。自分を殴った相手が先、いなければ近くの怪物。 */
 	private LivingEntity foe(ServerLevel level, Mob m) {
 		LivingEntity by = grudge;
-		if (by != null && by.isAlive() && by.level() == level && m.distanceTo(by) < 16 && !(by instanceof Player p && (p.isCreative() || p.isSpectator()))) return by;
+		if (by != null && by.isAlive() && by.level() == level && m.distanceTo(by) < 14 && m.getSensing().hasLineOfSight(by) && !(by instanceof Player p && (p.isCreative() || p.isSpectator()))) return by;
 		return level.getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(12, 6, 12), e -> monster(e) && m.getSensing().hasLineOfSight(e))
 			.stream().min(Comparator.comparingDouble(m::distanceToSqr)).orElse(null);
 	}
@@ -210,6 +210,9 @@ public final class MegaSkill {
 			MegaTwister.spawn(level, m, aim, m.position().add(-Mth.sin(a) * 1.4, 0, Mth.cos(a) * 1.4), MegaMod.twisterDamage());
 			m.setPose(Pose.SHOOTING);
 			level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.HOSTILE, 2f, .6f);
-		} else if (t == Moves.TORNADO_AT + 8 && m.getPose() == Pose.SHOOTING) m.setPose(Pose.STANDING);
+		} else if (t == Moves.TORNADO_AT + 8) {
+			if (m.getPose() == Pose.SHOOTING) m.setPose(Pose.STANDING);
+			posed = false; // この先の姿勢は、ブリーズ自身の行動のもの
+		}
 	}
 }
