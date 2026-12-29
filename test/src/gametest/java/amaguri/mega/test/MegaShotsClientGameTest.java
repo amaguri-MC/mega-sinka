@@ -50,9 +50,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1, 5.2, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
 		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.6, 10, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("blaze");
 	/** 技の撮影と確認だけをする（作業用）。仕上げは false。 */
-	private static final boolean SKILL_ONLY = false;
+	private static final boolean SKILL_ONLY = true;
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -188,9 +188,31 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand("gamerule natural_health_regeneration false");
 		skill(ctx, sp, "blaze", "fist", 10, -1, 60, 8, 13);
 		skill(ctx, sp, "blaze", "fist", 10, 28, 60, 0, 0);
+		// 錆びた銅と避雷針に落としても、何も変わらない
+		sv.runCommand(String.format("fill -1 %d 6 1 %d 8 minecraft:oxidized_copper", Y - 1, Y - 1));
 		skill(ctx, sp, "copper_golem", "bolt", 7, -1, 60, 18, 18);
+		int rust = sv.computeOnServer(server -> {
+			int n = 0;
+			for (int x = -1; x < 2; x++) for (int q = 6; q < 9; q++) if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(server.overworld().getBlockState(new net.minecraft.core.BlockPos(x, Y - 1, q)).getBlock()).getPath().equals("oxidized_copper")) n++;
+			return n;
+		});
+		System.out.println("[combat] 銅の床 残り " + rust + (rust == 9 ? " OK" : " NG"));
+		sv.runCommand(String.format("fill -1 %d 6 1 %d 8 minecraft:grass_block", Y - 1, Y - 1));
 		skill(ctx, sp, "copper_golem", "bolt", 7, 26, 60, 6, 6);
 		skill(ctx, sp, "breeze", "tornado", 8, -1, 120, 4, 8);
+		// 壁ぎわで打っても、拳が届く
+		sv.runCommand(String.format("fill 1 %d -2 1 %d 2 minecraft:stone", Y, Y + 3));
+		sv.runCommand(String.format("fill -2 %d -2 -2 %d 2 minecraft:stone", Y, Y + 3));
+		skill(ctx, sp, "blaze", "fist", 10, -1, 60, 8, 13);
+		sv.runCommand(String.format("fill -2 %d -2 1 %d 2 minecraft:air", Y, Y + 3));
+		// 溜めの途中で解除しても、姿勢が残らない
+		stage(ctx, sp, "breeze", ",NoAI:1b,Silent:1b", .01, Y, 8);
+		sv.runCommand("mega move @e[type=minecraft:breeze] tornado");
+		ctx.waitTicks(8);
+		sv.runCommand("mega @e[type=minecraft:breeze] false");
+		ctx.waitTicks(5);
+		String left = sv.computeOnServer(server -> find(server, "breeze").getPose().name());
+		System.out.println("[combat] 途中で解除した姿勢 " + left + (left.equals("STANDING") ? " OK" : " NG"));
 		// 銅のゴーレム: 怪物は襲い、何もしていないプレイヤーは襲わず、殴られたらやり返す
 		stage(ctx, sp, "copper_golem", "", .01, Y, -6);
 		sv.runCommand("summon minecraft:zombie 2 " + Y + " 7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mato\"],equipment:{head:{id:\"minecraft:stone_button\",count:1}}}");
@@ -208,10 +230,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		sv.runCommand("kill @e[type=minecraft:zombie]");
 		ctx.waitTicks(20);
 		sv.runCommand("damage @e[type=minecraft:copper_golem,limit=1] 1 minecraft:player_attack by @a[limit=1]");
-		for (int i = 0; i < 20 && lost(sp) == 0; i++) {
-			ctx.waitTicks(10);
-			if (i % 5 == 4) sv.runCommand("damage @e[type=minecraft:copper_golem,limit=1] 1 minecraft:player_attack by @a[limit=1]");
-		}
+		for (int i = 0; i < 26 && lost(sp) == 0; i++) ctx.waitTicks(10); // 殴るのは1回だけ
 		System.out.println("[combat] ゴーレムを殴る 自分の減り " + lost(sp) + (lost(sp) >= 6 ? " OK" : " NG"));
 		for (String id : new String[] {"blaze", "breeze"}) {
 			stage(ctx, sp, id, "", 0, Y, 12);

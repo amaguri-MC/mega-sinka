@@ -36,6 +36,7 @@ public final class MegaTwister extends Entity {
 	private LivingEntity owner, aim;
 	private float damage = 3;
 	private int until = LIFE;
+	private boolean caught;
 
 	public MegaTwister(EntityType<? extends MegaTwister> type, Level level) {
 		super(type, level);
@@ -65,7 +66,7 @@ public final class MegaTwister extends Entity {
 		}
 		if (tickCount % 10 == 1) level.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WHIRL, SoundSource.HOSTILE, 1.4f, .7f);
 		if (tickCount % 2 == 0) level.sendParticles(ParticleTypes.DUST_PLUME, getX(), getY() + .1, getZ(), 2, .4, .05, .4, .02);
-		if (until < LIFE) return; // 巻き上げた後は、その場でほどけて消える
+		if (caught) return; // 巻き上げた後は、その場でほどけて消える
 		Vec3 v = getDeltaMovement();
 		if (aim != null && aim.isAlive() && aim.level() == level && !aim.isSpectator()) {
 			Vec3 d = aim.position().subtract(position()).multiply(1, 0, 1);
@@ -83,6 +84,7 @@ public final class MegaTwister extends Entity {
 			e.hurtMarked = true;
 			level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, true, false, e.getX(), e.getY() + .5, e.getZ(), 1, 0, 0, 0, 0);
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.8f, .7f);
+			caught = true;
 			until = Math.min(until, tickCount + 14);
 		}
 	}

@@ -33,7 +33,10 @@ public final class MegaSkill {
 
 	private int wait = 40;
 	private LivingEntity aim;
-	private boolean left;
+	private boolean left, posed;
+	/** 自分を殴った相手。1回やり返すか、15秒たつと忘れる。 */
+	private LivingEntity grudge;
+	private int hurtAt, forget;
 	private final List<Mark> marks = new ArrayList<>();
 
 	/** この種類のmobの技。無ければ NONE。 */
@@ -47,11 +50,23 @@ public final class MegaSkill {
 
 	public void tick(ServerLevel level, Mob m) {
 		int skill = of(m);
+		// 技が途中で切れても、ブリーズの溜めや発射の姿勢を残さない
+		if (posed && Moves.id(m) != skill) {
+			posed = false;
+			if (m.getPose() == Pose.INHALING || m.getPose() == Pose.SHOOTING) m.setPose(Pose.STANDING);
+		}
 		if (!m.isAlive() || !MegaMod.isMega(m) || ((AttachmentTarget) m).hasAttached(MegaMod.EVOLVING)) {
 			marks.clear();
 			return;
 		}
 		if (wait > 0) wait--;
+		// 殴られた記憶は、ゲーム側では5秒で消えて技の間隔より短いので、自分で覚えておく
+		if (skill == Moves.BOLT && m.getLastHurtByMob() != null && m.getLastHurtByMobTimestamp() != hurtAt) {
+			hurtAt = m.getLastHurtByMobTimestamp();
+			grudge = m.getLastHurtByMob();
+			forget = 300;
+		}
+		if (forget > 0 && --forget == 0) grudge = null;
 		if (Moves.id(m) == skill) {
 			run(level, m, skill, Moves.time(m));
 			return;
@@ -64,12 +79,13 @@ public final class MegaSkill {
 		if (d > far || skill != Moves.BOLT && d < 4 || !m.getSensing().hasLineOfSight(to)) return;
 		// ブリーズは跳んだり撃ったりしていない時だけ
 		if (m instanceof Breeze && (!m.onGround() || m.getPose() != Pose.STANDING)) return;
+		if (to == grudge) grudge = null;
 		begin(level, m, to);
 	}
 
 	/** 銅のゴーレムの相手。自分を殴った相手が先、いなければ近くの怪物。 */
-	private static LivingEntity foe(ServerLevel level, Mob m) {
-		LivingEntity by = m.getLastHurtByMob();
+	private LivingEntity foe(ServerLevel level, Mob m) {
+		LivingEntity by = grudge;
 		if (by != null && by.isAlive() && by.level() == level && m.distanceTo(by) < 16 && !(by instanceof Player p && (p.isCreative() || p.isSpectator()))) return by;
 		return level.getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(12, 6, 12), e -> monster(e) && m.getSensing().hasLineOfSight(e))
 			.stream().min(Comparator.comparingDouble(m::distanceToSqr)).orElse(null);
@@ -91,7 +107,10 @@ public final class MegaSkill {
 		Moves.start(m, id, level.getGameTime(), left ? 1 : 0);
 		var sound = id == Moves.FIST ? SoundEvents.BLAZE_BURN : id == Moves.BOLT ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.BREEZE_INHALE;
 		level.playSound(null, m.getX(), m.getY(), m.getZ(), sound, SoundSource.HOSTILE, 2f, id == Moves.BOLT ? .6f : .8f);
-		if (id == Moves.TORNADO) m.setPose(Pose.INHALING);
+		if (id == Moves.TORNADO) {
+			m.setPose(Pose.INHALING);
+			posed = true;
+		}
 		run(level, m, id, 0);
 	}
 
@@ -125,7 +144,10 @@ public final class MegaSkill {
 			level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 2 + t / 6, .3, .3, .3, .02);
 			if (t % 8 == 0) level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BLAZE_BURN, SoundSource.HOSTILE, 1f, .8f + t * .02f);
 		} else if (t == Moves.FIST_AT) {
-			Vec3 from = hand.add(f.scale(1)), to = aim != null ? aim.position().add(0, aim.getBbHeight() * .5, 0) : from.add(f.scale(10));
+			Vec3 from = hand.add(f), mid = m.position().add(0, 1.36, 0);
+			// 横や前がすぐ壁なら、壁の中に出ないように体の中心から打つ
+			if (level.clip(new ClipContext(mid, from.add(f.scale(.3)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, m)).getType() != HitResult.Type.MISS) from = mid;
+			Vec3 to = aim != null ? aim.position().add(0, aim.getBbHeight() * .5, 0) : from.add(f.scale(10));
 			MegaBall.shoot(level, m, MegaBall.FIST, from, to.subtract(from).normalize().scale(.95), MegaMod.fistDamage());
 			level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, .6f);
 			level.sendParticles(ParticleTypes.LAVA, from.x, from.y, from.z, 8, .2, .2, .2, 0);
@@ -158,6 +180,7 @@ public final class MegaSkill {
 			LightningBolt b = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 			if (b != null) {
 				b.setVisualOnly(true);
+				((MegaMod.Harmless) b).mega3c$harmless();
 				b.snapTo(at);
 				level.addFreshEntity(b);
 			}

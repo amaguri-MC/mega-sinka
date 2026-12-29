@@ -96,6 +96,11 @@ public final class MegaMod implements ModInitializer {
 		MegaSkill mega3c$skill();
 	}
 
+	/** 地形に影響しない稲妻（mixin が実装する）。 */
+	public interface Harmless {
+		void mega3c$harmless();
+	}
+
 	private static final class Config {
 		/** メガ形態の最大体力は元の何倍か。 */
 		double healthMultiplier = 2.0;
