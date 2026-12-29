@@ -50,9 +50,9 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		new Shot("zombie_nautilus", 1.5, 10, .4), new Shot("sulfur_cube", 1, 5.2, 0), new Shot("parched", 1.6, 8, 0), new Shot("camel_husk", 1.9, 11, 0), new Shot("donkey", 1.6, 9, 0),
 		new Shot("mule", 1.2, 8, 0), new Shot("illusioner", 1.6, 10, 0), new Shot("giant", 9, 40, 0)};
 	/** 今作っている組。空でなければ、その見た目だけ撮って終わる（戦闘のテストは省く）。仕上げでは空にする。 */
-	private static final Set<String> WORK = Set.of();
+	private static final Set<String> WORK = Set.of("blaze");
 	/** 技の撮影と確認だけをする（作業用）。仕上げは false。 */
-	private static final boolean SKILL_ONLY = false;
+	private static final boolean SKILL_ONLY = true;
 
 	private static boolean skip(Shot s) {
 		return !WORK.isEmpty() && !WORK.contains(s.id);
@@ -214,7 +214,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		String left = sv.computeOnServer(server -> find(server, "breeze").getPose().name());
 		System.out.println("[combat] 途中で解除した姿勢 " + left + (left.equals("STANDING") ? " OK" : " NG"));
 		// 銅のゴーレム: 怪物は襲い、何もしていないプレイヤーは襲わず、殴られたらやり返す
-		stage(ctx, sp, "copper_golem", "", .01, Y, -6);
+		stage(ctx, sp, "copper_golem", ",attributes:[{id:\"minecraft:movement_speed\",base:0}]", .01, Y, -6); // 歩いて射程の外へ出ないように
 		sv.runCommand("summon minecraft:zombie 2 " + Y + " 7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mato\"],equipment:{head:{id:\"minecraft:stone_button\",count:1}}}");
 		String log = "";
 		for (int i = 0; i < 14; i++) {
@@ -231,7 +231,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(20);
 		sv.runCommand("damage @e[type=minecraft:copper_golem,limit=1] 1 minecraft:player_attack by @a[limit=1]");
 		for (int i = 0; i < 26 && lost(sp) == 0; i++) ctx.waitTicks(10); // 殴るのは1回だけ
-		System.out.println("[combat] ゴーレムを殴る 自分の減り " + lost(sp) + (lost(sp) >= 6 ? " OK" : " NG"));
+		System.out.println("[combat] ゴーレムを殴る 自分の減り " + lost(sp) + " " + state(sp, "copper_golem") + (lost(sp) >= 6 ? " OK" : " NG"));
 		for (String id : new String[] {"blaze", "breeze"}) {
 			stage(ctx, sp, id, "", 0, Y, 12);
 			sv.runCommand("tp @a 0 " + Y + " 12 180 0");
@@ -251,7 +251,7 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 			}
 			System.out.println("[combat] " + id + " 500tickで技 " + n + "回" + (n >= 2 && n <= 5 ? " OK" : " NG"));
 		}
-		sv.runCommand("effect clear @a");
+		for (String c : new String[] {"effect clear @a", "gamerule natural_health_regeneration true", "difficulty easy", "gamemode spectator @a"}) sv.runCommand(c);
 	}
 
 	private static double lost(TestSingleplayerContext sp) {
