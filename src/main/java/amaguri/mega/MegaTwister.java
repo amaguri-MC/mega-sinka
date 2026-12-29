@@ -49,6 +49,8 @@ public final class MegaTwister extends Entity {
 		w.aim = aim;
 		w.damage = damage;
 		w.setPos(at);
+		Vec3 out = at.subtract(owner.position()).multiply(1, 0, 1);
+		if (out.lengthSqr() > 1e-4) w.setDeltaMovement(out.normalize().scale(SPEED));
 		level.addFreshEntity(w);
 	}
 

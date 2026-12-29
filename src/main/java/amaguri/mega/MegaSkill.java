@@ -42,7 +42,7 @@ public final class MegaSkill {
 	}
 
 	private static int every(int id) {
-		return id == Moves.FIST ? 120 : 160;
+		return id == Moves.FIST ? 120 : id == Moves.BOLT ? 160 : 140; // ブリーズは跳び終わるのを待つので、実際は8秒前後になる
 	}
 
 	public void tick(ServerLevel level, Mob m) {
@@ -57,7 +57,7 @@ public final class MegaSkill {
 			return;
 		}
 		marks.clear();
-		if (wait > 0 || m.isNoAi() || m.tickCount % 5 != 0) return;
+		if (wait > 0 || m.isNoAi() || skill != Moves.TORNADO && m.tickCount % 5 != 0) return; // ブリーズは止まっている間が短いので毎回見る
 		LivingEntity to = skill == Moves.BOLT ? foe(level, m) : m.getTarget();
 		if (to == null || !to.isAlive()) return;
 		double d = m.distanceTo(to), far = skill == Moves.FIST ? 24 : skill == Moves.BOLT ? 14 : 18;

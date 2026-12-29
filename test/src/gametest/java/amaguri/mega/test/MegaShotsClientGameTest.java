@@ -192,8 +192,8 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		skill(ctx, sp, "copper_golem", "bolt", 7, 26, 60, 6, 6);
 		skill(ctx, sp, "breeze", "tornado", 8, -1, 120, 4, 8);
 		// 銅のゴーレム: 怪物は襲い、何もしていないプレイヤーは襲わず、殴られたらやり返す
-		stage(ctx, sp, "copper_golem", "", 3, Y, 3);
-		sv.runCommand("summon minecraft:zombie 0 " + Y + " 6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mato\"],equipment:{head:{id:\"minecraft:stone_button\",count:1}}}");
+		stage(ctx, sp, "copper_golem", "", .01, Y, -6);
+		sv.runCommand("summon minecraft:zombie 2 " + Y + " 7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mato\"],equipment:{head:{id:\"minecraft:stone_button\",count:1}}}");
 		String log = "";
 		for (int i = 0; i < 14; i++) {
 			ctx.waitTicks(10);
@@ -280,7 +280,10 @@ public class MegaShotsClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 		sv.runCommand("summon minecraft:" + id + " 0 " + Y + " 0 {PersistenceRequired:1b,Rotation:[0f,0f]" + extra + "}");
 		sv.runCommand("mega @e[type=minecraft:" + id + "] true");
-		sv.runOnServer(server -> server.getPlayerList().getPlayers().forEach(p -> p.setHealth(p.getMaxHealth())));
+		sv.runOnServer(server -> server.getPlayerList().getPlayers().forEach(p -> {
+			p.clearFire();
+			p.setHealth(p.getMaxHealth());
+		}));
 		ctx.waitTicks(5);
 	}
 
